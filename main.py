@@ -54,6 +54,7 @@ from config import DEVICE_NAME, FIRMWARE_VERSION, FIRMWARE_DATE, DRY_RUN
 from comm.logger import log
 from config_store import (load_config, save_config, config_from_ppg_params, apply_config_to_params,
                           PRESERVED_KEYS)
+from core.interpreter_tuning import freeze_startup_objects, tune_gil_for_io_threads
 from core.signal_engine import SignalEngine
 from hw.opt101_rx import OPT101Receiver
 from ui.ctk_app import CTkApp
@@ -127,6 +128,7 @@ def main():
     config = load_config()
     log.info("  RX: one OPT101 per LED (IR and RED lanes)")
     log.info("=" * 50)
+    tune_gil_for_io_threads()   # before the RX and DAC threads start
 
     engine = SignalEngine.get_instance()
     engine.begin()
@@ -188,6 +190,8 @@ def main():
                  ble_server=ble_server)
     app.mqtt_remote = mqtt_remote     # ui/remote.py serves the phone on every link it finds on the app
     app._show_frame(args.page)
+    frozen, took_s = freeze_startup_objects()    # the GUI is built: later full GC passes skip it
+    log.info(f"GC: {frozen} start-up objects frozen ({took_s * 1000:.0f} ms, output still off)")
 
     # Do not let SIGINT/SIGTERM raise KeyboardInterrupt in the middle of a Tk
     # widget callback.  The handler only flips a Python flag; the regular 40 ms

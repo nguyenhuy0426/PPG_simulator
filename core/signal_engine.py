@@ -39,6 +39,17 @@ GENERATION_MAX_WAIT_S = 0.005
 # times a second for 200 ticks (9 % of a Pi 4 core in MAX30102 mode); the ticks and samples are the same.
 DAC_MAX_WAIT_S = 0.005
 
+# Both workers repay a stall (a GC pass, a busy GIL) for the same length of time. With the same 4 periods each,
+# the 200 Hz DAC gave up after 20 ms while the 100 Hz generator still caught up to 40 ms, so every 20-40 ms stall
+# left the difference in the ring: it filled over minutes and the oldest samples were then counted as "Lost"
+# (Pi 4 GUI, 2026-11-15: ring growth 5.0 -> 2.6 samples/s with the windows matched).
+CATCH_UP_S = 0.04
+
+
+def ticker_for(period_s, now):
+    """A FixedRateTicker that repays up to CATCH_UP_S of missed periods, whatever its rate."""
+    return FixedRateTicker(period_s, now, max(1, round(CATCH_UP_S / period_s)))
+
 # Signal states
 SIG_STOPPED = 0
 SIG_RUNNING = 1
@@ -395,7 +406,7 @@ class SignalEngine:
 
     def _generation_loop(self):
         """Model thread — advances the PPG model at exactly 100 Hz."""
-        ticker = FixedRateTicker(MODEL_TICK_US_PPG / 1_000_000.0, time.perf_counter())
+        ticker = ticker_for(MODEL_TICK_US_PPG / 1_000_000.0, time.perf_counter())
 
         while self._running:
             if self.state != SIG_RUNNING:
@@ -418,7 +429,7 @@ class SignalEngine:
         In MAX30102 mode (Classic, Model and Recording clips; not the calibration output) the ring sets the RED on-level at FS_TIMER_HZ and a flicker
         writer (hw/max30102_flicker.py) writes RED at MAX30102_WRITE_HZ alternating 0 and that level; IR is
         held at 0 and the OPT101 acquisition is paused, its I2C reads would make the write times irregular."""
-        ticker = FixedRateTicker(1.0 / FS_TIMER_HZ, time.perf_counter())
+        ticker = ticker_for(1.0 / FS_TIMER_HZ, time.perf_counter())
         peak = dac_voltage_to_code(MAX30102_PEAK_MAX_MV / 1000.0)
         writer = None
         try:
