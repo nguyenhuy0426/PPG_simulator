@@ -1,0 +1,556 @@
+{
+ "windows": 2000,
+ "seed": 20261115,
+ "held_records": 180,
+ "other_records": 1000,
+ "features": [
+  "rate_bpm",
+  "acf_peak",
+  "diff_std",
+  "diff2_std",
+  "skew",
+  "kurtosis",
+  "diff_skew",
+  "mean_level",
+  "centroid_hz",
+  "power_0.5-1.5 Hz",
+  "power_1.5-3 Hz",
+  "power_3-5 Hz",
+  "power_5-8 Hz",
+  "power_8-20 Hz",
+  "beat_coverage",
+  "rise_time_s",
+  "systolic_fraction",
+  "width_50_s",
+  "area_fraction",
+  "template_corr",
+  "amp_cv",
+  "ibi_cv"
+ ],
+ "sources": {
+  "Real, other records": {
+   "similarity": {
+    "rate_bpm": 0.967,
+    "acf_peak": 0.947,
+    "diff_std": 0.971,
+    "diff2_std": 0.9625,
+    "skew": 0.981,
+    "kurtosis": 0.9395,
+    "diff_skew": 0.9475,
+    "mean_level": 0.984,
+    "centroid_hz": 0.952,
+    "power_0.5-1.5 Hz": 0.9410000000000001,
+    "power_1.5-3 Hz": 0.9355,
+    "power_3-5 Hz": 0.9595,
+    "power_5-8 Hz": 0.9735,
+    "power_8-20 Hz": 0.972,
+    "beat_coverage": 0.962,
+    "rise_time_s": 0.964799899949975,
+    "systolic_fraction": 0.9554004502251126,
+    "width_50_s": 0.9581385692846424,
+    "area_fraction": 0.9592981490745373,
+    "template_corr": 0.9543789394697348,
+    "amp_cv": 0.9423611805902952,
+    "ibi_cv": 0.952868184092046
+   },
+   "mean": 0.958283880576652,
+   "below_floor": [],
+   "lowest": "power_1.5-3 Hz",
+   "median": {
+    "rate_bpm": 66.66666666666667,
+    "acf_peak": 0.8070034980773926,
+    "diff_std": 0.06045566499233246,
+    "diff2_std": 0.026196269318461418,
+    "skew": 0.521105945110321,
+    "kurtosis": -0.5762571096420288,
+    "diff_skew": 1.1915069818496704,
+    "mean_level": 0.4237939119338989,
+    "centroid_hz": 1.6146191242399435,
+    "power_0.5-1.5 Hz": -0.1609630286693573,
+    "power_1.5-3 Hz": -0.6299126148223877,
+    "power_3-5 Hz": -1.2660890817642212,
+    "power_5-8 Hz": -2.1421236991882324,
+    "power_8-20 Hz": -3.52036452293396,
+    "beat_coverage": 0.9341666666666667,
+    "rise_time_s": 0.10033658668857162,
+    "systolic_fraction": 0.27586206896551724,
+    "width_50_s": 0.2538514532188626,
+    "area_fraction": 0.39406749879141884,
+    "template_corr": 0.9366722671083969,
+    "amp_cv": 0.16401273469685532,
+    "ibi_cv": 0.10047127104977216
+   }
+  },
+  "APFT-GAN v3": {
+   "similarity": {
+    "rate_bpm": 0.9125,
+    "acf_peak": 0.9555,
+    "diff_std": 0.9465,
+    "diff2_std": 0.9665,
+    "skew": 0.9565,
+    "kurtosis": 0.935,
+    "diff_skew": 0.9455,
+    "mean_level": 0.9555,
+    "centroid_hz": 0.944,
+    "power_0.5-1.5 Hz": 0.938,
+    "power_1.5-3 Hz": 0.9475,
+    "power_3-5 Hz": 0.953,
+    "power_5-8 Hz": 0.9595,
+    "power_8-20 Hz": 0.986,
+    "beat_coverage": 0.9585,
+    "rise_time_s": 0.9595,
+    "systolic_fraction": 0.9625,
+    "width_50_s": 0.946,
+    "area_fraction": 0.9595,
+    "template_corr": 0.975,
+    "amp_cv": 0.9605,
+    "ibi_cv": 0.938
+   },
+   "mean": 0.9527727272727272,
+   "below_floor": [],
+   "lowest": "rate_bpm",
+   "windows_with_beats": 1.0,
+   "median": {
+    "rate_bpm": 70.58823529411765,
+    "acf_peak": 0.7921332120895386,
+    "diff_std": 0.06229426711797714,
+    "diff2_std": 0.0266181118786335,
+    "skew": 0.5301426649093628,
+    "kurtosis": -0.5757708549499512,
+    "diff_skew": 1.2087957859039307,
+    "mean_level": 0.4176490306854248,
+    "centroid_hz": 1.610952677394332,
+    "power_0.5-1.5 Hz": -0.1608111709356308,
+    "power_1.5-3 Hz": -0.6196940541267395,
+    "power_3-5 Hz": -1.2840263843536377,
+    "power_5-8 Hz": -2.154965400695801,
+    "power_8-20 Hz": -3.539475679397583,
+    "beat_coverage": 0.9366666666666666,
+    "rise_time_s": 0.09922313985568074,
+    "systolic_fraction": 0.27586206896551724,
+    "width_50_s": 0.2544000432393724,
+    "area_fraction": 0.3917929422304579,
+    "template_corr": 0.9303997422098975,
+    "amp_cv": 0.1695522880141326,
+    "ibi_cv": 0.09669092580887172
+   },
+   "tree_resplit": {
+    "accuracy_mean": 0.5709166666666666,
+    "accuracy_sd": 0.008499591493451635,
+    "auc_mean": 0.59897525,
+    "auc_sd": 0.009997803626505524,
+    "seeds": 12,
+    "fit_per_class": 1000,
+    "test_per_class": 1000
+   }
+  },
+  "Three-Gaussian": {
+   "similarity": {
+    "rate_bpm": 0.899,
+    "acf_peak": 0.127,
+    "diff_std": 0.789,
+    "diff2_std": 0.736,
+    "skew": 0.523,
+    "kurtosis": 0.275,
+    "diff_skew": 0.6525000000000001,
+    "mean_level": 0.5855,
+    "centroid_hz": 0.629,
+    "power_0.5-1.5 Hz": 0.5369999999999999,
+    "power_1.5-3 Hz": 0.6025,
+    "power_3-5 Hz": 0.32099999999999995,
+    "power_5-8 Hz": 0.392,
+    "power_8-20 Hz": 0.7555000000000001,
+    "beat_coverage": 0.821,
+    "rise_time_s": 0.552,
+    "systolic_fraction": 0.696,
+    "width_50_s": 0.6775,
+    "area_fraction": 0.5185,
+    "template_corr": 0.0004999999999999449,
+    "amp_cv": 0.0,
+    "ibi_cv": 0.0
+   },
+   "mean": 0.5040681818181818,
+   "below_floor": [
+    "acf_peak",
+    "amp_cv",
+    "area_fraction",
+    "beat_coverage",
+    "centroid_hz",
+    "diff2_std",
+    "diff_skew",
+    "diff_std",
+    "ibi_cv",
+    "kurtosis",
+    "mean_level",
+    "power_0.5-1.5 Hz",
+    "power_1.5-3 Hz",
+    "power_3-5 Hz",
+    "power_5-8 Hz",
+    "power_8-20 Hz",
+    "rate_bpm",
+    "rise_time_s",
+    "skew",
+    "systolic_fraction",
+    "template_corr",
+    "width_50_s"
+   ],
+   "lowest": "amp_cv",
+   "windows_with_beats": 1.0,
+   "median": {
+    "rate_bpm": 64.86486486486487,
+    "acf_peak": 0.9690321087837219,
+    "diff_std": 0.06938011944293976,
+    "diff2_std": 0.021939460188150406,
+    "skew": 0.45129072666168213,
+    "kurtosis": -1.105968713760376,
+    "diff_skew": 1.1706922054290771,
+    "mean_level": 0.4166190028190613,
+    "centroid_hz": 1.321628059251958,
+    "power_0.5-1.5 Hz": -0.07860400527715683,
+    "power_1.5-3 Hz": -0.8334572315216064,
+    "power_3-5 Hz": -1.9153685569763184,
+    "power_5-8 Hz": -3.018660068511963,
+    "power_8-20 Hz": -3.889435052871704,
+    "beat_coverage": 0.93,
+    "rise_time_s": 0.14615896151100155,
+    "systolic_fraction": 0.26666666666666666,
+    "width_50_s": 0.3322698151861277,
+    "area_fraction": 0.4081811399807239,
+    "template_corr": 0.999999999382365,
+    "amp_cv": 2.1614578642190478e-05,
+    "ibi_cv": 1.8604801136026571e-06
+   },
+   "tree_resplit": {
+    "accuracy_mean": 1.0,
+    "accuracy_sd": 0.0,
+    "auc_mean": 1.0,
+    "auc_sd": 3.204937810639273e-17,
+    "seeds": 12,
+    "fit_per_class": 1000,
+    "test_per_class": 1000
+   }
+  },
+  "LSM-GAN": {
+   "similarity": {
+    "rate_bpm": 0.24450000000000005,
+    "acf_peak": 0.36150000000000004,
+    "diff_std": 0.5555,
+    "diff2_std": 0.612,
+    "skew": 0.546,
+    "kurtosis": 0.548,
+    "diff_skew": 0.29900000000000004,
+    "mean_level": 0.7565,
+    "centroid_hz": 0.47650000000000003,
+    "power_0.5-1.5 Hz": 0.4075,
+    "power_1.5-3 Hz": 0.39249999999999996,
+    "power_3-5 Hz": 0.49150000000000005,
+    "power_5-8 Hz": 0.05600000000000005,
+    "power_8-20 Hz": 0.802,
+    "beat_coverage": 0.6995,
+    "rise_time_s": 0.32499999999999996,
+    "systolic_fraction": 0.40900000000000003,
+    "width_50_s": 0.504,
+    "area_fraction": 0.575,
+    "template_corr": 0.601,
+    "amp_cv": 0.6705,
+    "ibi_cv": 0.477
+   },
+   "mean": 0.4913636363636363,
+   "below_floor": [
+    "acf_peak",
+    "amp_cv",
+    "area_fraction",
+    "beat_coverage",
+    "centroid_hz",
+    "diff2_std",
+    "diff_skew",
+    "diff_std",
+    "ibi_cv",
+    "kurtosis",
+    "mean_level",
+    "power_0.5-1.5 Hz",
+    "power_1.5-3 Hz",
+    "power_3-5 Hz",
+    "power_5-8 Hz",
+    "power_8-20 Hz",
+    "rate_bpm",
+    "rise_time_s",
+    "skew",
+    "systolic_fraction",
+    "template_corr",
+    "width_50_s"
+   ],
+   "lowest": "power_5-8 Hz",
+   "windows_with_beats": 1.0,
+   "median": {
+    "rate_bpm": 92.3076923076923,
+    "acf_peak": 0.4773251414299011,
+    "diff_std": 0.07320554554462433,
+    "diff2_std": 0.03005867451429367,
+    "skew": 0.6080209016799927,
+    "kurtosis": -0.7018327713012695,
+    "diff_skew": 0.7727816104888916,
+    "mean_level": 0.41575857996940613,
+    "centroid_hz": 1.781973109549611,
+    "power_0.5-1.5 Hz": -0.43071413040161133,
+    "power_1.5-3 Hz": -0.28327569365501404,
+    "power_3-5 Hz": -1.040311574935913,
+    "power_5-8 Hz": -3.4559741020202637,
+    "power_8-20 Hz": -3.4047601222991943,
+    "beat_coverage": 0.9441666666666667,
+    "rise_time_s": 0.11744394538806238,
+    "systolic_fraction": 0.32,
+    "width_50_s": 0.22449315355938557,
+    "area_fraction": 0.4033937611663549,
+    "template_corr": 0.9117006513856462,
+    "amp_cv": 0.18467589536280848,
+    "ibi_cv": 0.20792061049918636
+   },
+   "tree_resplit": {
+    "accuracy_mean": 0.9994583333333332,
+    "accuracy_sd": 0.0006909634979906969,
+    "auc_mean": 0.9999900833333334,
+    "auc_sd": 1.462565288189714e-05,
+    "seeds": 12,
+    "fit_per_class": 1000,
+    "test_per_class": 1000
+   }
+  }
+ },
+ "held_median": {
+  "rate_bpm": 64.86486486486487,
+  "acf_peak": 0.7877739667892456,
+  "diff_std": 0.059927746653556824,
+  "diff2_std": 0.026050560176372528,
+  "skew": 0.5199439525604248,
+  "kurtosis": -0.47511982917785645,
+  "diff_skew": 1.172330379486084,
+  "mean_level": 0.423506498336792,
+  "centroid_hz": 1.637291870891449,
+  "power_0.5-1.5 Hz": -0.1898777186870575,
+  "power_1.5-3 Hz": -0.5806295871734619,
+  "power_3-5 Hz": -1.2416584491729736,
+  "power_5-8 Hz": -2.1366653442382812,
+  "power_8-20 Hz": -3.5472617149353027,
+  "beat_coverage": 0.935,
+  "rise_time_s": 0.09892728354901535,
+  "systolic_fraction": 0.2777777777777778,
+  "width_50_s": 0.2530926395936083,
+  "area_fraction": 0.39638981042378796,
+  "template_corr": 0.929667308240002,
+  "amp_cv": 0.17756742700248734,
+  "ibi_cv": 0.13228036123340198
+ },
+ "bootstrap": {
+  "features": 22,
+  "means": {
+   "APFT-GAN v3": {
+    "point": 0.9527727272727272,
+    "bootstrap_mean": 0.9376817427492822,
+    "bias": -0.015090984523445039,
+    "percentile_95": [
+     0.9194802400774544,
+     0.9523197714211484
+    ],
+    "corrected_95": [
+     0.9345712246008995,
+     0.9674107559445935
+    ]
+   },
+   "Three-Gaussian": {
+    "point": 0.5040681818181818,
+    "bootstrap_mean": 0.5009291578372191,
+    "bias": -0.003139023980962663,
+    "percentile_95": [
+     0.4841946479996123,
+     0.5170751002722702
+    ],
+    "corrected_95": [
+     0.487333671980575,
+     0.5202141242532329
+    ]
+   },
+   "LSM-GAN": {
+    "point": 0.4913636363636363,
+    "bootstrap_mean": 0.48955832800125615,
+    "bias": -0.0018053083623801314,
+    "percentile_95": [
+     0.47269448765279615,
+     0.5053871279244464
+    ],
+    "corrected_95": [
+     0.4744997960151763,
+     0.5071924362868265
+    ]
+   },
+   "real_other_people": {
+    "point": 0.958283880576652,
+    "bootstrap_mean": 0.9418721558650687,
+    "bias": -0.016411724711583364,
+    "percentile_95": [
+     0.9238464469135903,
+     0.9563599253911964
+    ],
+    "corrected_95": [
+     0.9402581716251737,
+     0.9727716501027798
+    ]
+   }
+  },
+  "differences": {
+   "APFT-GAN v3 - Three-Gaussian": {
+    "point": 0.4487045454545454,
+    "bootstrap_mean": 0.4367525849120631,
+    "bias": -0.01195196054248232,
+    "percentile_95": [
+     0.4141888872629032,
+     0.4543914443169823
+    ],
+    "corrected_95": [
+     0.4261408478053855,
+     0.4663434048594646
+    ],
+    "share_rounds_above_zero": 1.0
+   },
+   "APFT-GAN v3 - LSM-GAN": {
+    "point": 0.46140909090909094,
+    "bootstrap_mean": 0.4481234147480261,
+    "bias": -0.013285676161064852,
+    "percentile_95": [
+     0.41859534126953923,
+     0.4730378614668976
+    ],
+    "corrected_95": [
+     0.4318810174306041,
+     0.48632353762796243
+    ],
+    "share_rounds_above_zero": 1.0
+   },
+   "Three-Gaussian - LSM-GAN": {
+    "point": 0.012704545454545524,
+    "bootstrap_mean": 0.011370829835962994,
+    "bias": -0.0013337156185825299,
+    "percentile_95": [
+     -0.015116686248239922,
+     0.03907791288278456
+    ],
+    "corrected_95": [
+     -0.013782970629657392,
+     0.04041162850136709
+    ],
+    "share_rounds_above_zero": 0.7895
+   }
+  },
+  "against_real": {
+   "APFT-GAN v3": {
+    "point": -0.005511153303924821,
+    "bootstrap_mean": -0.004190413115786437,
+    "bias": 0.0013207401881383833,
+    "percentile_95": [
+     -0.01727012605995345,
+     0.00954974573143346
+    ],
+    "corrected_95": [
+     -0.018590866248091833,
+     0.008229005543295077
+    ],
+    "share_rounds_above_zero": 0.2795
+   },
+   "Three-Gaussian": {
+    "point": -0.45421569875847023,
+    "bootstrap_mean": -0.44094299802784953,
+    "bias": 0.013272700730620701,
+    "percentile_95": [
+     -0.45688850159253674,
+     -0.4213404361165639
+    ],
+    "corrected_95": [
+     -0.47016120232315745,
+     -0.4346131368471846
+    ],
+    "share_rounds_above_zero": 0.0
+   },
+   "LSM-GAN": {
+    "point": -0.46692024421301576,
+    "bootstrap_mean": -0.4523138278638125,
+    "bias": 0.014606416349203233,
+    "percentile_95": [
+     -0.47790365698589576,
+     -0.42141916542969976
+    ],
+    "corrected_95": [
+     -0.492510073335099,
+     -0.436025581778903
+    ],
+    "share_rounds_above_zero": 0.0
+   }
+  }
+ },
+ "apft_kernel_summary": {
+  "verdict": "fail",
+  "mean_similarity_percent": 95.28,
+  "real_vs_real_percent": 95.83,
+  "relative_to_real_percent": 99.42,
+  "tree_accuracy": 0.61275,
+  "below_floor": [],
+  "lowest": "rate_bpm",
+  "feature_percent": {
+   "rate_bpm": 91.2,
+   "acf_peak": 95.5,
+   "diff_std": 94.7,
+   "diff2_std": 96.7,
+   "skew": 95.7,
+   "kurtosis": 93.5,
+   "diff_skew": 94.5,
+   "mean_level": 95.5,
+   "centroid_hz": 94.4,
+   "power_0.5-1.5 Hz": 93.8,
+   "power_1.5-3 Hz": 94.8,
+   "power_3-5 Hz": 95.3,
+   "power_5-8 Hz": 96.0,
+   "power_8-20 Hz": 98.6,
+   "beat_coverage": 95.9,
+   "rise_time_s": 96.0,
+   "systolic_fraction": 96.2,
+   "width_50_s": 94.6,
+   "area_fraction": 96.0,
+   "template_corr": 97.5,
+   "amp_cv": 96.0,
+   "ibi_cv": 93.8
+  },
+  "real_vs_real_feature_percent": {
+   "rate_bpm": 96.7,
+   "acf_peak": 94.7,
+   "diff_std": 97.1,
+   "diff2_std": 96.2,
+   "skew": 98.1,
+   "kurtosis": 94.0,
+   "diff_skew": 94.8,
+   "mean_level": 98.4,
+   "centroid_hz": 95.2,
+   "power_0.5-1.5 Hz": 94.1,
+   "power_1.5-3 Hz": 93.5,
+   "power_3-5 Hz": 96.0,
+   "power_5-8 Hz": 97.4,
+   "power_8-20 Hz": 97.2,
+   "beat_coverage": 96.2,
+   "rise_time_s": 96.5,
+   "systolic_fraction": 95.5,
+   "width_50_s": 95.8,
+   "area_fraction": 95.9,
+   "template_corr": 95.4,
+   "amp_cv": 94.2,
+   "ibi_cv": 95.3
+  },
+  "diagnostic_percent": {
+   "descent_flatness": 91.1,
+   "dicrotic_rebound": 93.0
+  },
+  "criteria": {
+   "mean_similarity_at_least": 0.95,
+   "floor_at_least": 0.9,
+   "tree_classifier_accuracy_at_most": 0.6
+  },
+  "strict_judge_auc": 1.0
+ }
+}

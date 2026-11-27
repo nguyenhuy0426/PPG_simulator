@@ -1,0 +1,6 @@
+dark IR/RED 4 4 steady 450.0 mV -> 470 450
+gaussian rx 3000 late 0 worst ms 0.0 errors 0 wall 29.996
+reference rx 3000 late 0 worst ms 0.01 errors 0 wall 29.996
+lsm rx 3000 late 0 worst ms 0.01 errors 0 wall 29.996
+apft rx 3000 late 0 worst ms 0.01 errors 0 wall 29.996
+saved; DACs parked

@@ -1,0 +1,6 @@
+('7', 'LSM-GAN') exit 0 15.2 s 
+('7', 'APFT-GAN', '75', '--hr-range', '70', '80') exit 0 69.2 s 
+gaussian Gaussian (fitted) 100 3000 None
+reference Real sequence 40 1200 None
+lsm LSM-GAN 40 1200 None
+apft APFT-GAN 40 1200 77.09

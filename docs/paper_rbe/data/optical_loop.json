@@ -1,0 +1,196 @@
+{
+ "dc_mv": 450.0,
+ "ac_mv": 100.0,
+ "dac_hz": 200,
+ "rx_hz": 100,
+ "runs": {
+  "gaussian": {
+   "samples": 3000,
+   "late_ticks": 0,
+   "i2c_errors": 0,
+   "wall_s": 29.996,
+   "largest_rx_gap_ms": 10.46,
+   "readback": [
+    612,
+    586
+   ],
+   "measured_before_playback": null,
+   "ir": {
+    "delay_ms": 5.0,
+    "r": 0.9992487297785416,
+    "gain": 1.5943693749076424,
+    "offset_mv": -249.41812942119796,
+    "residual_rms_mv": 1.819849714915268,
+    "residual_share_of_span": 0.011518036170349797,
+    "rx_span_mv": 158.0,
+    "rx_mean_mv": 538.8246666666666,
+    "tx_span_mv": 99.93600000000004,
+    "tx_rate_bpm": 75.0,
+    "rx_rate_bpm": 75.0,
+    "tx_beats": 38,
+    "rx_beats": 38,
+    "spikes": 4
+   },
+   "red": {
+    "delay_ms": -0.0,
+    "r": 0.9943802192332154,
+    "gain": 1.145258204089899,
+    "offset_mv": -66.470909852478,
+    "residual_rms_mv": 1.7242390291680176,
+    "residual_share_of_span": 0.030249807529263466,
+    "rx_span_mv": 57.0,
+    "rx_mean_mv": 473.302,
+    "tx_span_mv": 47.968999999999994,
+    "tx_rate_bpm": 75.0,
+    "rx_rate_bpm": 75.0,
+    "tx_beats": 38,
+    "rx_beats": 38,
+    "spikes": 8
+   }
+  },
+  "reference": {
+   "samples": 3000,
+   "late_ticks": 0,
+   "i2c_errors": 0,
+   "wall_s": 29.996,
+   "largest_rx_gap_ms": 10.22,
+   "readback": [
+    609,
+    584
+   ],
+   "measured_before_playback": null,
+   "ir": {
+    "delay_ms": 5.0,
+    "r": 0.998659951809328,
+    "gain": 1.6016987453126812,
+    "offset_mv": -253.30369935919896,
+    "residual_rms_mv": 1.504511979096617,
+    "residual_share_of_span": 0.01243398329831915,
+    "rx_span_mv": 121.0,
+    "rx_mean_mv": 557.4403333333333,
+    "tx_span_mv": 100.0,
+    "tx_rate_bpm": 57.49,
+    "rx_rate_bpm": 57.53,
+    "tx_beats": 29,
+    "rx_beats": 29,
+    "spikes": 6
+   },
+   "red": {
+    "delay_ms": -0.0,
+    "r": 0.9835317263901019,
+    "gain": 1.1474049627995777,
+    "offset_mv": -67.66054333447437,
+    "residual_rms_mv": 1.8344216539478186,
+    "residual_share_of_span": 0.043676706046376634,
+    "rx_span_mv": 42.0,
+    "rx_mean_mv": 479.6086666666667,
+    "tx_span_mv": 48.0,
+    "tx_rate_bpm": 57.49,
+    "rx_rate_bpm": 63.21,
+    "tx_beats": 29,
+    "rx_beats": 31,
+    "spikes": 8
+   }
+  },
+  "lsm": {
+   "samples": 3000,
+   "late_ticks": 0,
+   "i2c_errors": 0,
+   "wall_s": 29.996,
+   "largest_rx_gap_ms": 10.28,
+   "readback": [
+    659,
+    609
+   ],
+   "measured_before_playback": null,
+   "ir": {
+    "delay_ms": 5.0,
+    "r": 0.999185965354596,
+    "gain": 1.5975973053637849,
+    "offset_mv": -251.315038902102,
+    "residual_rms_mv": 1.6290964772926713,
+    "residual_share_of_span": 0.011392283057990707,
+    "rx_span_mv": 143.0,
+    "rx_mean_mv": 534.7433333333333,
+    "tx_span_mv": 100.0,
+    "tx_rate_bpm": 90.64,
+    "rx_rate_bpm": 90.64,
+    "tx_beats": 45,
+    "rx_beats": 45,
+    "spikes": 3
+   },
+   "red": {
+    "delay_ms": -0.0,
+    "r": 0.9923030300229643,
+    "gain": 1.1431177936060046,
+    "offset_mv": -65.63265310019615,
+    "residual_rms_mv": 1.7294365517388728,
+    "residual_share_of_span": 0.034588731034777456,
+    "rx_span_mv": 50.0,
+    "rx_mean_mv": 471.83366666666666,
+    "tx_span_mv": 48.0,
+    "tx_rate_bpm": 90.64,
+    "rx_rate_bpm": 90.64,
+    "tx_beats": 45,
+    "rx_beats": 45,
+    "spikes": 8
+   }
+  },
+  "apft": {
+   "samples": 3000,
+   "late_ticks": 0,
+   "i2c_errors": 0,
+   "wall_s": 29.996,
+   "largest_rx_gap_ms": 10.23,
+   "readback": [
+    607,
+    584
+   ],
+   "measured_before_playback": 77.09,
+   "ir": {
+    "delay_ms": 5.0,
+    "r": 0.9990414247417949,
+    "gain": 1.6044266419342492,
+    "offset_mv": -254.7827017975812,
+    "residual_rms_mv": 1.2603604494027276,
+    "residual_share_of_span": 0.011151658550723127,
+    "rx_span_mv": 113.01999999999998,
+    "rx_mean_mv": 544.328,
+    "tx_span_mv": 100.0,
+    "tx_rate_bpm": 77.09,
+    "rx_rate_bpm": 77.09,
+    "tx_beats": 39,
+    "rx_beats": 39,
+    "spikes": 0
+   },
+   "red": {
+    "delay_ms": -0.0,
+    "r": 0.9874114165197326,
+    "gain": 1.1423249521623802,
+    "offset_mv": -65.3892800567998,
+    "residual_rms_mv": 1.5745629675205248,
+    "residual_share_of_span": 0.03840397481757377,
+    "rx_span_mv": 41.0,
+    "rx_mean_mv": 475.0126666666667,
+    "tx_span_mv": 48.0,
+    "tx_rate_bpm": 77.09,
+    "rx_rate_bpm": 77.09,
+    "tx_beats": 39,
+    "rx_beats": 39,
+    "spikes": 6
+   }
+  }
+ },
+ "dark": {
+  "ir_mv": 4.0,
+  "red_mv": 4.0,
+  "ir_mad": 0.0,
+  "red_mad": 0.0
+ },
+ "steady": {
+  "ir_mv": 470.0,
+  "red_mv": 450.0,
+  "ir_mad": 1.0,
+  "red_mad": 1.0
+ }
+}

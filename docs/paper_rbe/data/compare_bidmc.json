@@ -1,0 +1,704 @@
+{
+ "held_subjects": 14,
+ "held_windows": 222,
+ "other_subjects": 32,
+ "other_windows": 619,
+ "generated_windows": 512,
+ "views": {
+  "wide": {
+   "sources": {
+    "Real, other subjects": {
+     "mean": 0.811152171410653,
+     "similarity": {
+      "rate_bpm": 0.8100248875693141,
+      "acf_peak": 0.9133155772897291,
+      "diff_std": 0.8803795718173747,
+      "diff2_std": 0.8289670931027958,
+      "skew": 0.8822861633847094,
+      "kurtosis": 0.8274680172903113,
+      "diff_skew": 0.8136415898936092,
+      "mean_level": 0.8403193177021933,
+      "centroid_hz": 0.774687449970164,
+      "power_0.5-1.5 Hz": 0.6809151639523207,
+      "power_1.5-3 Hz": 0.6858926778151334,
+      "power_3-5 Hz": 0.5808045525331471,
+      "power_5-8 Hz": 0.8165378625798658,
+      "power_8-20 Hz": 0.908439942365629,
+      "beat_coverage": 0.8145439462079204,
+      "rise_time_s": 0.7521430962464888,
+      "systolic_fraction": 0.7902894817272846,
+      "width_50_s": 0.7845114904888734,
+      "area_fraction": 0.8720400529770481,
+      "template_corr": 0.8694494171069292,
+      "amp_cv": 0.832729336768109,
+      "ibi_cv": 0.8859610822454118
+     },
+     "below_floor": []
+    },
+    "APFT-GAN v3": {
+     "mean": 0.7529104921683046,
+     "similarity": {
+      "rate_bpm": 0.6625844594594594,
+      "acf_peak": 0.7545221002252253,
+      "diff_std": 0.7476949605855856,
+      "diff2_std": 0.7071192286036037,
+      "skew": 0.9124788851351351,
+      "kurtosis": 0.7560353322072072,
+      "diff_skew": 0.8793813344594594,
+      "mean_level": 0.8681200731981982,
+      "centroid_hz": 0.6219383445945945,
+      "power_0.5-1.5 Hz": 0.5947353603603603,
+      "power_1.5-3 Hz": 0.5689400337837838,
+      "power_3-5 Hz": 0.6174338400900901,
+      "power_5-8 Hz": 0.9150302646396397,
+      "power_8-20 Hz": 0.8623662725225225,
+      "beat_coverage": 0.7371023367117118,
+      "rise_time_s": 0.6880982545045045,
+      "systolic_fraction": 0.7920185810810811,
+      "width_50_s": 0.6865498310810811,
+      "area_fraction": 0.9137985641891891,
+      "template_corr": 0.7182397240990991,
+      "amp_cv": 0.7769918355855856,
+      "ibi_cv": 0.7828512105855856
+     },
+     "below_floor": [
+      "acf_peak",
+      "amp_cv",
+      "beat_coverage",
+      "centroid_hz",
+      "diff2_std",
+      "diff_std",
+      "ibi_cv",
+      "kurtosis",
+      "power_0.5-1.5 Hz",
+      "power_1.5-3 Hz",
+      "power_8-20 Hz",
+      "rate_bpm",
+      "rise_time_s",
+      "template_corr",
+      "width_50_s"
+     ],
+     "tree_resplit": {
+      "accuracy_mean": 0.5731981981981983,
+      "accuracy_sd": 0.026209159241308067,
+      "auc_mean": 0.6405239699158619,
+      "auc_sd": 0.025151325974351237,
+      "seeds": 12,
+      "fit_per_class": 256,
+      "test_per_class": 222
+     }
+    },
+    "Three-Gaussian": {
+     "mean": 0.517127834510647,
+     "similarity": {
+      "rate_bpm": 0.9459459459459459,
+      "acf_peak": 0.22972972972972971,
+      "diff_std": 0.6346600506756757,
+      "diff2_std": 0.7139287725225225,
+      "skew": 0.4864864864864865,
+      "kurtosis": 0.37387387387387383,
+      "diff_skew": 0.5990990990990991,
+      "mean_level": 0.46667370495495497,
+      "centroid_hz": 0.6721565315315315,
+      "power_0.5-1.5 Hz": 0.6541385135135135,
+      "power_1.5-3 Hz": 0.6709600225225225,
+      "power_3-5 Hz": 0.36762739301801806,
+      "power_5-8 Hz": 0.5277132601351351,
+      "power_8-20 Hz": 0.9025548986486487,
+      "beat_coverage": 0.7521290822072072,
+      "rise_time_s": 0.5363703547297297,
+      "systolic_fraction": 0.6719629786036037,
+      "width_50_s": 0.677857545045045,
+      "area_fraction": 0.49294411599099097,
+      "template_corr": 0.0,
+      "amp_cv": 0.0,
+      "ibi_cv": 0.0
+     },
+     "below_floor": [
+      "acf_peak",
+      "amp_cv",
+      "area_fraction",
+      "beat_coverage",
+      "centroid_hz",
+      "diff2_std",
+      "diff_skew",
+      "diff_std",
+      "ibi_cv",
+      "kurtosis",
+      "mean_level",
+      "power_0.5-1.5 Hz",
+      "power_1.5-3 Hz",
+      "power_3-5 Hz",
+      "power_5-8 Hz",
+      "rise_time_s",
+      "skew",
+      "systolic_fraction",
+      "template_corr",
+      "width_50_s"
+     ],
+     "tree_resplit": {
+      "accuracy_mean": 1.0,
+      "accuracy_sd": 0.0,
+      "auc_mean": 1.0,
+      "auc_sd": 0.0,
+      "seeds": 12,
+      "fit_per_class": 256,
+      "test_per_class": 222
+     }
+    },
+    "LSM-GAN": {
+     "mean": 0.4672927544021295,
+     "similarity": {
+      "rate_bpm": 0.5675675675675675,
+      "acf_peak": 0.1635170326576577,
+      "diff_std": 0.6597691441441442,
+      "diff2_std": 0.5506228885135135,
+      "skew": 0.5950696790540541,
+      "kurtosis": 0.6478040540540541,
+      "diff_skew": 0.2169728322072072,
+      "mean_level": 0.6390765765765766,
+      "centroid_hz": 0.5941547015765766,
+      "power_0.5-1.5 Hz": 0.4172825168918919,
+      "power_1.5-3 Hz": 0.48891469594594594,
+      "power_3-5 Hz": 0.6249296171171171,
+      "power_5-8 Hz": 0.0,
+      "power_8-20 Hz": 0.6824500281531531,
+      "beat_coverage": 0.9357580236486487,
+      "rise_time_s": 0.025830518018018056,
+      "systolic_fraction": 0.22119580518018023,
+      "width_50_s": 0.513548704954955,
+      "area_fraction": 0.557837134009009,
+      "template_corr": 0.3764604448198198,
+      "amp_cv": 0.5255489864864865,
+      "ibi_cv": 0.2761296452702703
+     },
+     "below_floor": [
+      "acf_peak",
+      "amp_cv",
+      "area_fraction",
+      "centroid_hz",
+      "diff2_std",
+      "diff_skew",
+      "diff_std",
+      "ibi_cv",
+      "kurtosis",
+      "mean_level",
+      "power_0.5-1.5 Hz",
+      "power_1.5-3 Hz",
+      "power_5-8 Hz",
+      "power_8-20 Hz",
+      "rate_bpm",
+      "rise_time_s",
+      "skew",
+      "systolic_fraction",
+      "template_corr",
+      "width_50_s"
+     ],
+     "tree_resplit": {
+      "accuracy_mean": 0.9981231231231232,
+      "accuracy_sd": 0.002220750669331685,
+      "auc_mean": 1.0,
+      "auc_sd": 0.0,
+      "seeds": 12,
+      "fit_per_class": 256,
+      "test_per_class": 222
+     }
+    }
+   },
+   "bootstrap": {
+    "features": 22,
+    "means": {
+     "APFT-GAN v3": {
+      "point": 0.7529104921683046,
+      "bootstrap_mean": 0.7163911704093076,
+      "bias": -0.03651932175899708,
+      "percentile_95": [
+       0.6329102983026929,
+       0.7713419720758301
+      ],
+      "corrected_95": [
+       0.6694296200616899,
+       0.8078612938348272
+      ]
+     },
+     "Three-Gaussian": {
+      "point": 0.517127834510647,
+      "bootstrap_mean": 0.4952590346058323,
+      "bias": -0.021868799904814717,
+      "percentile_95": [
+       0.4402580459704927,
+       0.5348993962178289
+      ],
+      "corrected_95": [
+       0.4621268458753074,
+       0.5567681961226436
+      ]
+     },
+     "LSM-GAN": {
+      "point": 0.46729275440212936,
+      "bootstrap_mean": 0.4458853719740073,
+      "bias": -0.021407382428122068,
+      "percentile_95": [
+       0.37331830898725427,
+       0.4940791824882734
+      ],
+      "corrected_95": [
+       0.39472569141537633,
+       0.5154865649163956
+      ]
+     },
+     "real_other_people": {
+      "point": 0.811152171410653,
+      "bootstrap_mean": 0.7500978502558181,
+      "bias": -0.06105432115483489,
+      "percentile_95": [
+       0.6584935823459929,
+       0.8104434022669845
+      ],
+      "corrected_95": [
+       0.7195479035008278,
+       0.8714977234218194
+      ]
+     }
+    },
+    "differences": {
+     "APFT-GAN v3 - Three-Gaussian": {
+      "point": 0.2357826576576576,
+      "bootstrap_mean": 0.2211321358034753,
+      "bias": -0.014650521854182308,
+      "percentile_95": [
+       0.15732375523684575,
+       0.2869204954055636
+      ],
+      "corrected_95": [
+       0.17197427709102805,
+       0.3015710172597459
+      ],
+      "share_rounds_above_zero": 1.0
+     },
+     "APFT-GAN v3 - LSM-GAN": {
+      "point": 0.2856177377661753,
+      "bootstrap_mean": 0.2705057984353002,
+      "bias": -0.015111939330875068,
+      "percentile_95": [
+       0.23585649609989226,
+       0.3061729993791039
+      ],
+      "corrected_95": [
+       0.2509684354307673,
+       0.321284938709979
+      ],
+      "share_rounds_above_zero": 1.0
+     },
+     "Three-Gaussian - LSM-GAN": {
+      "point": 0.04983508010851767,
+      "bootstrap_mean": 0.049373662631824994,
+      "bias": -0.0004614174766926771,
+      "percentile_95": [
+       -0.01531903155438318,
+       0.10155553738837418
+      ],
+      "corrected_95": [
+       -0.014857614077690503,
+       0.10201695486506686
+      ],
+      "share_rounds_above_zero": 0.9365
+     }
+    },
+    "against_real": {
+     "APFT-GAN v3": {
+      "point": -0.058241679242348354,
+      "bootstrap_mean": -0.03370667984651054,
+      "bias": 0.024534999395837816,
+      "percentile_95": [
+       -0.09247648866336218,
+       0.03367342630363665
+      ],
+      "corrected_95": [
+       -0.1170114880592,
+       0.009138426907798834
+      ],
+      "share_rounds_above_zero": 0.145
+     },
+     "Three-Gaussian": {
+      "point": -0.29402433690000596,
+      "bootstrap_mean": -0.25483881564998584,
+      "bias": 0.03918552125002012,
+      "percentile_95": [
+       -0.313605224569043,
+       -0.18675023830313017
+      ],
+      "corrected_95": [
+       -0.3527907458190631,
+       -0.2259357595531503
+      ],
+      "share_rounds_above_zero": 0.0
+     },
+     "LSM-GAN": {
+      "point": -0.3438594170085236,
+      "bootstrap_mean": -0.3042124782818108,
+      "bias": 0.03964693872671282,
+      "percentile_95": [
+       -0.3614524353007018,
+       -0.23613957131328978
+      ],
+      "corrected_95": [
+       -0.40109937402741463,
+       -0.2757865100400026
+      ],
+      "share_rounds_above_zero": 0.0
+     }
+    }
+   }
+  },
+  "narrow": {
+   "sources": {
+    "Real, other subjects": {
+     "mean": 0.8042783200295317,
+     "similarity": {
+      "rate_bpm": 0.6810461511592367,
+      "acf_peak": 0.9071591785646713,
+      "diff_std": 0.9094005152163472,
+      "diff2_std": 0.8190266195112722,
+      "skew": 0.8491900624372353,
+      "kurtosis": 0.8662984470738914,
+      "diff_skew": 0.8655852945029036,
+      "mean_level": 0.8914989302711436,
+      "centroid_hz": 0.6567334701421939,
+      "power_0.5-1.5 Hz": 0.6463418183935147,
+      "power_1.5-3 Hz": 0.6680274782051842,
+      "power_3-5 Hz": 0.5580928262673013,
+      "power_5-8 Hz": 0.912973555138337,
+      "power_8-20 Hz": 0.9180165626046078,
+      "beat_coverage": 0.8140491056484594,
+      "rise_time_s": 0.6939847763757295,
+      "systolic_fraction": 0.8369791439258322,
+      "width_50_s": 0.7921524108923139,
+      "area_fraction": 0.8771703852479297,
+      "template_corr": 0.8549680536756465,
+      "amp_cv": 0.7962566767090192,
+      "ibi_cv": 0.8791715786869261
+     },
+     "below_floor": []
+    },
+    "APFT-GAN v3": {
+     "mean": 0.7454707015253891,
+     "similarity": {
+      "rate_bpm": 0.5655088682432432,
+      "acf_peak": 0.7475893862612613,
+      "diff_std": 0.7292018581081081,
+      "diff2_std": 0.6848782376126126,
+      "skew": 0.8792757601351351,
+      "kurtosis": 0.7612260698198199,
+      "diff_skew": 0.8776921452702703,
+      "mean_level": 0.8841849662162162,
+      "centroid_hz": 0.616430884009009,
+      "power_0.5-1.5 Hz": 0.5853216497747749,
+      "power_1.5-3 Hz": 0.5938907657657657,
+      "power_3-5 Hz": 0.6616870777027026,
+      "power_5-8 Hz": 0.7843820382882882,
+      "power_8-20 Hz": 0.9564681869369369,
+      "beat_coverage": 0.7375774211711712,
+      "rise_time_s": 0.6607545045045045,
+      "systolic_fraction": 0.8404420045045045,
+      "width_50_s": 0.7045678490990991,
+      "area_fraction": 0.9048071509009009,
+      "template_corr": 0.732545045045045,
+      "amp_cv": 0.7875140765765766,
+      "ibi_cv": 0.7044094876126126
+     },
+     "below_floor": [
+      "acf_peak",
+      "amp_cv",
+      "beat_coverage",
+      "centroid_hz",
+      "diff2_std",
+      "diff_std",
+      "ibi_cv",
+      "kurtosis",
+      "mean_level",
+      "power_0.5-1.5 Hz",
+      "power_1.5-3 Hz",
+      "power_5-8 Hz",
+      "rate_bpm",
+      "rise_time_s",
+      "template_corr",
+      "width_50_s"
+     ],
+     "tree_resplit": {
+      "accuracy_mean": 0.6225600600600601,
+      "accuracy_sd": 0.027789822686834224,
+      "auc_mean": 0.6852122392662933,
+      "auc_sd": 0.02670562342114225,
+      "seeds": 12,
+      "fit_per_class": 256,
+      "test_per_class": 222
+     }
+    },
+    "Three-Gaussian": {
+     "mean": 0.6140498630733006,
+     "similarity": {
+      "rate_bpm": 0.7170784065315315,
+      "acf_peak": 0.46264428490990994,
+      "diff_std": 0.7978251689189189,
+      "diff2_std": 0.7415540540540541,
+      "skew": 0.536352759009009,
+      "kurtosis": 0.6381264076576576,
+      "diff_skew": 0.7450028153153153,
+      "mean_level": 0.5931165540540541,
+      "centroid_hz": 0.591796875,
+      "power_0.5-1.5 Hz": 0.8015202702702703,
+      "power_1.5-3 Hz": 0.7231841216216216,
+      "power_3-5 Hz": 0.368823902027027,
+      "power_5-8 Hz": 0.6840864301801801,
+      "power_8-20 Hz": 0.9215406813063063,
+      "beat_coverage": 0.8387000281531531,
+      "rise_time_s": 0.5943482545045045,
+      "systolic_fraction": 0.7109375,
+      "width_50_s": 0.6748310810810811,
+      "area_fraction": 0.5154666385135135,
+      "template_corr": 0.28966075450450446,
+      "amp_cv": 0.28125,
+      "ibi_cv": 0.28125
+     },
+     "below_floor": [
+      "acf_peak",
+      "amp_cv",
+      "area_fraction",
+      "centroid_hz",
+      "diff2_std",
+      "diff_skew",
+      "diff_std",
+      "ibi_cv",
+      "kurtosis",
+      "mean_level",
+      "power_3-5 Hz",
+      "power_5-8 Hz",
+      "rise_time_s",
+      "skew",
+      "systolic_fraction",
+      "template_corr",
+      "width_50_s"
+     ],
+     "tree_resplit": {
+      "accuracy_mean": 0.9954954954954957,
+      "accuracy_sd": 0.009817339962929437,
+      "auc_mean": 0.9979768619971323,
+      "auc_sd": 0.0065879497072597526,
+      "seeds": 12,
+      "fit_per_class": 256,
+      "test_per_class": 222
+     }
+    },
+    "LSM-GAN": {
+     "mean": 0.5331439393939393,
+     "similarity": {
+      "rate_bpm": 0.7829215934684685,
+      "acf_peak": 0.11201435810810811,
+      "diff_std": 0.6835233671171171,
+      "diff2_std": 0.6936409065315315,
+      "skew": 0.6144425675675675,
+      "kurtosis": 0.6542616835585586,
+      "diff_skew": 0.38399141328828834,
+      "mean_level": 0.611134572072072,
+      "centroid_hz": 0.6181904560810811,
+      "power_0.5-1.5 Hz": 0.3776569538288288,
+      "power_1.5-3 Hz": 0.4494123029279279,
+      "power_3-5 Hz": 0.6255278716216216,
+      "power_5-8 Hz": 0.26236979166666663,
+      "power_8-20 Hz": 0.8857157939189189,
+      "beat_coverage": 0.9306552646396397,
+      "rise_time_s": 0.37598536036036034,
+      "systolic_fraction": 0.512475365990991,
+      "width_50_s": 0.49389428490990994,
+      "area_fraction": 0.6378448761261262,
+      "template_corr": 0.2726984797297297,
+      "amp_cv": 0.5003519144144144,
+      "ibi_cv": 0.25045748873873874
+     },
+     "below_floor": [
+      "acf_peak",
+      "amp_cv",
+      "area_fraction",
+      "centroid_hz",
+      "diff2_std",
+      "diff_skew",
+      "diff_std",
+      "ibi_cv",
+      "kurtosis",
+      "mean_level",
+      "power_0.5-1.5 Hz",
+      "power_1.5-3 Hz",
+      "power_5-8 Hz",
+      "power_8-20 Hz",
+      "rise_time_s",
+      "skew",
+      "systolic_fraction",
+      "template_corr",
+      "width_50_s"
+     ],
+     "tree_resplit": {
+      "accuracy_mean": 0.9973723723723724,
+      "accuracy_sd": 0.003293905550822871,
+      "auc_mean": 0.9997345318291263,
+      "auc_sd": 0.0004902356777844562,
+      "seeds": 12,
+      "fit_per_class": 256,
+      "test_per_class": 222
+     }
+    }
+   },
+   "bootstrap": {
+    "features": 22,
+    "means": {
+     "APFT-GAN v3": {
+      "point": 0.7454707015253891,
+      "bootstrap_mean": 0.712053312183602,
+      "bias": -0.03341738934178706,
+      "percentile_95": [
+       0.6327470674826949,
+       0.7660524642759823
+      ],
+      "corrected_95": [
+       0.666164456824482,
+       0.7994698536177693
+      ]
+     },
+     "Three-Gaussian": {
+      "point": 0.6140498630733006,
+      "bootstrap_mean": 0.5925320913493715,
+      "bias": -0.021517771723929102,
+      "percentile_95": [
+       0.5441186503442362,
+       0.627943962127958
+      ],
+      "corrected_95": [
+       0.5656364220681653,
+       0.6494617338518871
+      ]
+     },
+     "LSM-GAN": {
+      "point": 0.5331439393939393,
+      "bootstrap_mean": 0.5041672054672689,
+      "bias": -0.02897673392667044,
+      "percentile_95": [
+       0.43034883916231575,
+       0.5433619947377992
+      ],
+      "corrected_95": [
+       0.4593255730889862,
+       0.5723387286644697
+      ]
+     },
+     "real_other_people": {
+      "point": 0.8042783200295317,
+      "bootstrap_mean": 0.7446370953266194,
+      "bias": -0.05964122470291233,
+      "percentile_95": [
+       0.6611402373242761,
+       0.803624364618154
+      ],
+      "corrected_95": [
+       0.7207814620271884,
+       0.8632655893210663
+      ]
+     }
+    },
+    "differences": {
+     "APFT-GAN v3 - Three-Gaussian": {
+      "point": 0.13142083845208852,
+      "bootstrap_mean": 0.11952122083423052,
+      "bias": -0.011899617617858002,
+      "percentile_95": [
+       0.045563768218923335,
+       0.19291550486702458
+      ],
+      "corrected_95": [
+       0.05746338583678134,
+       0.2048151224848826
+      ],
+      "share_rounds_above_zero": 0.9985
+     },
+     "APFT-GAN v3 - LSM-GAN": {
+      "point": 0.21232676213144974,
+      "bootstrap_mean": 0.20788610671633304,
+      "bias": -0.004440655415116707,
+      "percentile_95": [
+       0.1580078779549334,
+       0.2518298096425051
+      ],
+      "corrected_95": [
+       0.1624485333700501,
+       0.25627046505762185
+      ],
+      "share_rounds_above_zero": 1.0
+     },
+     "Three-Gaussian - LSM-GAN": {
+      "point": 0.08090592367936122,
+      "bootstrap_mean": 0.08836488588210255,
+      "bias": 0.007458962202741323,
+      "percentile_95": [
+       0.04036886229269042,
+       0.14224378335224744
+      ],
+      "corrected_95": [
+       0.032909900089949096,
+       0.13478482114950613
+      ],
+      "share_rounds_above_zero": 1.0
+     }
+    },
+    "against_real": {
+     "APFT-GAN v3": {
+      "point": -0.05880761850414262,
+      "bootstrap_mean": -0.03258378314301734,
+      "bias": 0.026223835361125283,
+      "percentile_95": [
+       -0.0930580732625618,
+       0.034992163720338115
+      ],
+      "corrected_95": [
+       -0.11928190862368708,
+       0.008768328359212832
+      ],
+      "share_rounds_above_zero": 0.16
+     },
+     "Three-Gaussian": {
+      "point": -0.19022845695623114,
+      "bootstrap_mean": -0.15210500397724785,
+      "bias": 0.038123452978983285,
+      "percentile_95": [
+       -0.21299807001401339,
+       -0.08260480882604414
+      ],
+      "corrected_95": [
+       -0.25112152299299667,
+       -0.12072826180502742
+      ],
+      "share_rounds_above_zero": 0.0
+     },
+     "LSM-GAN": {
+      "point": -0.27113438063559236,
+      "bootstrap_mean": -0.24046988985935042,
+      "bias": 0.03066449077624195,
+      "percentile_95": [
+       -0.29727425528774776,
+       -0.1764163935260936
+      ],
+      "corrected_95": [
+       -0.3279387460639897,
+       -0.20708088430233554
+      ],
+      "share_rounds_above_zero": 0.0
+     }
+    }
+   }
+  }
+ },
+ "apft_laptop_vs_kernel": {
+  "windows": 1024,
+  "laptop_mean": 0.9552233664772729,
+  "kernel_mean": 0.9527727272727272,
+  "laptop_vs_kernel": 0.9681686789772729
+ }
+}
