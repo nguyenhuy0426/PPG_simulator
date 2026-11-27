@@ -15,7 +15,6 @@ import customtkinter as ctk
 from core.neural_preview import export_preview, gaussian_preview, reference_preview, sequence_reference_preview, Preview
 from core.apft_preview import DEFAULT_APFT_BUNDLE
 from core.apft_range import DEFAULT_RANGE, HR_LIMITS, MIN_WIDTH
-from core.psf_preview import DEFAULT_PSF_BUNDLE
 from core.sequence_worker import HR_MODELS, timeout_s
 from config import MAX30102_AC_MV, MAX30102_DC_MV
 from core.signal_engine import SignalEngine
@@ -32,15 +31,14 @@ COPY = {
     'vi': dict(title='PPG · Gaussian và chuỗi GAN', generate='Sinh đoạn mới',
                hr='Nhịp tim yêu cầu / bpm', hr_min='HR tối thiểu / bpm', hr_max='HR tối đa / bpm',
                dc='DC / mV', ac='AC IR / mV',
-               fitted='Gaussian đã fit', lsm='LSM-GAN · thăm dò', psf='PSF-GAN · thử nghiệm', apft='APFT-GAN · ~1 phút',
+               fitted='Gaussian đã fit', lsm='LSM-GAN · thăm dò', apft='APFT-GAN · ~1 phút',
                with_notch='Có notch rõ', no_notch='Không có notch rõ',
                play='Phát LED · 30 s', source='Nguồn dạng sóng', seek='Vị trí', stop='Dừng đầu ra', export='Xuất CSV',
                real='Tham chiếu real', tx='Tín hiệu phát TX', rx='Tín hiệu thu RX · OPT101',
-               info='PSF nhận HR yêu cầu; APFT nhận khoảng HR 60–100 bpm (đo lại từng đoạn); LSM không điều khiển HR. GAN không có điều khiển notch. A4 tắt; chưa đo SpO₂.',
+               info='APFT nhận khoảng HR 60–100 bpm (đo lại từng đoạn); LSM không điều khiển HR. GAN không có điều khiển notch. A4 tắt; chưa đo SpO₂.',
                ready='Chưa phát · chọn nguồn, kéo slider rồi nhấn Phát LED.',
                busy='Đang sinh chuỗi trên CPU…', busy_timed='Đang sinh {name} trên CPU… {elapsed:.0f} s (~{typical} s mỗi lượt sinh, tối đa {limit} s)',
                detail='Seed {seed} · 40 Hz · v2 thăm dò · Real = đoạn train 30 s; không gán nhãn bệnh lý.',
-               psf_detail='PSF · seed {seed} · HR yêu cầu {hr:.0f} bpm · 40 Hz · mô phỏng nghiên cứu; IR/RED chưa hiệu chuẩn.',
                apft_detail='APFT · seed {seed} · HR yêu cầu {hr:.0f} bpm (không bảo đảm) · 40 Hz · checkpoint {step} · mô phỏng nghiên cứu; IR/RED chưa hiệu chuẩn.',
                timeout='{name} quá {limit} s, đã dừng tiến trình sinh.',
                apft_range_detail='APFT · seed {seed} · HR đo {hr:.1f} bpm, trong khoảng {lo:g}–{hi:g} · {tries} lần sinh · 40 Hz · checkpoint {step} · mô phỏng nghiên cứu; IR/RED chưa hiệu chuẩn.',
@@ -54,15 +52,14 @@ COPY = {
     'en': dict(title='PPG · Gaussian and GAN sequences', generate='New sequence',
                hr='Requested heart rate / bpm', hr_min='HR min / bpm', hr_max='HR max / bpm',
                dc='DC / mV', ac='IR AC / mV',
-               fitted='Fitted Gaussian', lsm='LSM-GAN · exploratory', psf='PSF-GAN · experimental', apft='APFT-GAN · ~1 min',
+               fitted='Fitted Gaussian', lsm='LSM-GAN · exploratory', apft='APFT-GAN · ~1 min',
                with_notch='Visible notch', no_notch='No visible notch',
                play='Play LED · 30 s', source='Waveform source', seek='Position', stop='Stop output', export='Export CSV',
                real='Real reference', tx='TX output signal', rx='RX received signal · OPT101',
-               info='PSF takes a requested HR; APFT takes an HR range of 60–100 bpm (each window measured); LSM has no HR control. GAN has no notch control. A4 off; no measured SpO₂.',
+               info='APFT takes an HR range of 60–100 bpm (each window measured); LSM has no HR control. GAN has no notch control. A4 off; no measured SpO₂.',
                ready='Idle · choose source, adjust sliders, then press Play LED.',
                busy='Generating sequence on CPU…', busy_timed='Generating {name} on CPU… {elapsed:.0f} s (~{typical} s per generation round, at most {limit} s)',
                detail='Seed {seed} · 40 Hz · exploratory v2 · Real = 30 s train strip; no diagnosis labels.',
-               psf_detail='PSF · seed {seed} · requested HR {hr:.0f} bpm · 40 Hz · research simulation; IR/RED not calibrated.',
                apft_detail='APFT · seed {seed} · requested HR {hr:.0f} bpm (not guaranteed) · 40 Hz · checkpoint {step} · research simulation; IR/RED not calibrated.',
                timeout='{name} took longer than {limit} s; the generator process was stopped.',
                apft_range_detail='APFT · seed {seed} · measured HR {hr:.1f} bpm, inside {lo:g}–{hi:g} · {tries} generated · 40 Hz · checkpoint {step} · research simulation; IR/RED not calibrated.',
@@ -74,11 +71,11 @@ COPY = {
                save_rec='Save to Recordings', saved_rec='Saved to Recordings: {name} (on the Pi only, not in the DB)',
                sending='Sending {name} to the phone ({n} parts)…', sent='CSV handed to the phone.'),
 }
-GAN_MODES = ('LSM-GAN', 'PSF-GAN', 'APFT-GAN')
+GAN_MODES = ('LSM-GAN', 'APFT-GAN')
 DATASET_DIR = Path(__file__).resolve().parents[2] / 'dataset'   # the Recordings page lists this folder
 TRANSFER_TTL_S = 120.0       # a CSV for the phone is offered this long when the phone never acknowledges it
-MODE_KEYS = {'LSM-GAN': 'lsm', 'PSF-GAN': 'psf', 'APFT-GAN': 'apft'}
-REFERENCE_BUNDLES = {'PSF-GAN': DEFAULT_PSF_BUNDLE, 'APFT-GAN': DEFAULT_APFT_BUNDLE}
+MODE_KEYS = {'LSM-GAN': 'lsm', 'APFT-GAN': 'apft'}
+REFERENCE_BUNDLES = {'APFT-GAN': DEFAULT_APFT_BUNDLE}
 RANGE_MODE = 'APFT-GAN'          # takes an HR min-max range; the worker keeps only a window measured inside it
 TYPICAL_S = {'APFT-GAN': 60}     # Pi 4: ~10 s load + ~46 s per window (core/apft_fast.py)
 # One torch/BLAS thread per worker: the GUI process needs the other cores (on the Pi 4, 4 threads made APFT slower).
@@ -213,7 +210,7 @@ class NeuralFrame(ctk.CTkFrame):
         self.export_btn.configure(text=t['export'])
         self.save_rec_btn.configure(text=t['save_rec'])
         self.info.configure(text=self._info_text())
-        self.mode_menu.configure(values=[t['fitted'],t['lsm'],t['psf'],t['apft']])
+        self.mode_menu.configure(values=[t['fitted'],t['lsm'],t['apft']])
         self.mode_menu.set(self._mode_label())
         self._sync_profile_menu()
         self.left_label.configure(text=t['tx'])
@@ -267,7 +264,7 @@ class NeuralFrame(ctk.CTkFrame):
         self.generate()
 
     def _preview_matches(self,preview):
-        """A cached window still fits the controls: same requested HR (PSF) or same HR range (APFT)."""
+        """A cached window still fits the controls: same requested HR or same HR range (APFT)."""
         if self.mode==RANGE_MODE:
             return (preview.provenance or {}).get('hr_range')==[float(v) for v in self.hr_range]
         if self.mode in HR_MODELS:
@@ -385,8 +382,6 @@ class NeuralFrame(ctk.CTkFrame):
 
     def _status_detail(self,preview):
         t=COPY[self.language]
-        if self.mode=='PSF-GAN':
-            return t['psf_detail'].format(seed=preview.seed,hr=preview.hr_target)
         info=preview.provenance or {}
         if self.mode=='APFT-GAN' and 'hr_range' in info:
             return t['apft_range_detail'].format(seed=preview.seed,hr=info['hr_measured_bpm'],lo=info['hr_range'][0],

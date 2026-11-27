@@ -46,7 +46,7 @@ class WorkerTest(unittest.TestCase):
     def test_apft_gets_its_own_time_limit(self):
         # Pi 4: 12 s load + 91-100 s per window; the 120 s limit of the other models would kill it.
         self.assertEqual(sequence_worker.timeout_s("APFT-GAN"), 300)
-        self.assertEqual(sequence_worker.timeout_s("PSF-GAN"), 120)
+        self.assertEqual(sequence_worker.timeout_s("LSM-GAN"), 120)
         self.assertEqual(sequence_worker.timeout_s("LSM-GAN"), 120)
         self.assertIn("APFT-GAN", sequence_worker.HR_MODELS)
 

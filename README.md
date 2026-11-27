@@ -114,9 +114,10 @@ for scope, evidence, commercial-reference comparison and physical validation sti
 
 ### Neural waveform models
 
-The app's Neural page offers the fitted three-Gaussian shaper and three 30 s, 40 Hz sequence generators: LSM-GAN
-(BIDMC, no rate control; `assets/neural/`), PSF-GAN (requested HR; `assets/psf/`) and APFT-GAN v3 HR v1 (checkpoint
-1250, 100.5 M parameters, `assets/apft/`, weights in Git LFS). APFT takes an HR min–max range inside 60–100 bpm: the
+The app's Neural page offers the fitted three-Gaussian shaper and two 30 s, 40 Hz sequence generators: LSM-GAN
+(BIDMC, no rate control; `assets/neural/`) and APFT-GAN v3 HR v1 (checkpoint 1250, 100.5 M parameters,
+`assets/apft/`, weights in Git LFS). PSF-GAN was removed from the app, the phone and the Pi on 2026-11-27; its
+training code stays in `ml/kaggle_physigpt/` and its history in `docs/physigpt/`. APFT takes an HR min–max range inside 60–100 bpm: the
 worker measures each generated window's beat rate and keeps only one inside the range (`core/apft_range.py`). None has paired
 IR/RED or calibrated SpO₂; SpO₂ and respiration are not model inputs. Each window is made in a separate worker process
 with one BLAS thread. APFT runs in float32 with the same weights as released; `core/apft_fast.py` skips the random
@@ -564,7 +565,3 @@ neural-model work are collected in [docs/REFERENCES.md](docs/REFERENCES.md).
 **VyPT** — Software design, UI/UX
 
 **Institution:** Industrial University of Ho Chi Minh City (IUH)
-
-## Official PSF model (2026-11-12)
-
-PSF J3 EMA step 5500 is the official project baseline. The CPU TorchScript bundle, checksum, runtime contract and comparison with J4/J5/J6 are documented in [assets/psf/README.md](assets/psf/README.md). This remains an experimental simulator: held-out similarity 94.94%, tree accuracy 66.625%; the global realism gate has not passed and clinical validation is absent. Future automatic evaluations report feature-classifier accuracy/AUC; historical results are preserved.

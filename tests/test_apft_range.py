@@ -111,7 +111,7 @@ def test_worker_reports_a_miss_as_json_with_exit_2():
     assert json.loads(out.getvalue()) == dict(error="hr_range", range=[70.0, 76.0], tries=[[5, 0, 73.0, 88.1, 0.0]])
     with pytest.raises(SystemExit):
         with contextlib.redirect_stderr(io.StringIO()):
-            sequence_worker.main(["5", "PSF-GAN", "73", "--hr-range", "70", "76"])
+            sequence_worker.main(["5", "LSM-GAN", "73", "--hr-range", "70", "76"])
 
 
 def test_generator_marks_the_measured_rate():

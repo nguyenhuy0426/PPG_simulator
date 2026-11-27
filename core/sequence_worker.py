@@ -9,7 +9,7 @@ WORKER_TIMEOUT_S = 120
 # plus 57 s per batch of 8 windows; an HR-range search stops after 240 s (core/apft_range.py). Measured 15/11/2026,
 # docs/hardware-validation/2026-11-14-ir-overload/README.md sections 18-20.
 APFT_TIMEOUT_S = 300
-HR_MODELS = ('PSF-GAN', 'APFT-GAN')     # take a requested heart rate
+HR_MODELS = ('APFT-GAN',)     # take a requested heart rate
 
 
 def timeout_s(model):
@@ -20,16 +20,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('seed', type=int)
     parser.add_argument('model', nargs='?', default='LSM-GAN', choices=('LSM-GAN', *HR_MODELS))
-    parser.add_argument('hr', nargs='?', type=float, default=75.0, help='requested HR in bpm (PSF-GAN and APFT-GAN)')
+    parser.add_argument('hr', nargs='?', type=float, default=75.0, help='requested HR in bpm (APFT-GAN)')
     parser.add_argument('--hr-range', nargs=2, type=float, metavar=('LO', 'HI'),
                         help='APFT-GAN only: keep only a window whose measured HR is in [LO, HI] (60-100 bpm)')
     args = parser.parse_args(argv)
     if args.hr_range and args.model != 'APFT-GAN':
         parser.error('--hr-range is for APFT-GAN')
-    if args.model == 'PSF-GAN':
-        from core.psf_preview import PSFSequenceGenerator
-        preview = PSFSequenceGenerator().generate(args.seed, args.hr)
-    elif args.model == 'APFT-GAN':
+    if args.model == 'APFT-GAN':
         from core.apft_preview import APFTSequenceGenerator, RangeMiss
         if args.hr_range:
             try:
