@@ -86,7 +86,8 @@ class TestPageWarmup(unittest.TestCase):
             self.assertGreater(frame.winfo_width(), 1, name)
         window, panel = app.signal_setup_window, app.signal_setup_panel
         self.assertIsNotNone(window)
-        self.assertEqual(window.state(), "withdrawn")       # built, never shown
+        self.assertEqual(window.state(), "withdrawn")       # laid out off screen, never shown to the user
+        self.assertFalse(window.overrideredirect())          # managed by the window manager again
         self.assertFalse(app.signal_setup_visible)
         self.assertFalse(app.signal_setup_bubble.active)
         self.assertEqual(panel._unbuilt, {})                 # every Settings tab built
@@ -109,6 +110,20 @@ class TestPageWarmup(unittest.TestCase):
         self.assertIs(app.active_frame, target)
         self.assertEqual(target.winfo_manager(), "grid")    # the step's end did not remove the page on show
         self.assertEqual([n for n in PAGES if app.frames[n].winfo_manager() == "grid"], ["Calibration"])
+
+    def test_opening_settings_while_it_is_mapped_off_screen_shows_it_normally(self):
+        app = self._app(warmup=True)
+        ready = _pump_until(app, lambda: app.signal_setup_window is not None
+                            and app.signal_setup_window.overrideredirect(), 60)
+        self.assertTrue(ready, "the Settings window was never mapped off screen")
+        app.open_signal_setup()
+        window = app.signal_setup_window
+        self.assertFalse(window.overrideredirect())
+        self.assertTrue(_pump_until(app, lambda: app.warmup.done, 60))
+        self.assertEqual(window.state(), "normal")          # the warm-up did not hide what the user opened
+        self.assertTrue(app.signal_setup_visible)
+        self.assertGreaterEqual(window.winfo_rootx(), 0)    # placed on screen, not where the warm-up had it
+        app.close_signal_setup()
 
     def test_closing_during_the_warm_up_stops_it_cleanly(self):
         app = self._app(warmup=True)

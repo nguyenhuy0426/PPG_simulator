@@ -136,11 +136,16 @@ class CTkApp(ctk.CTk):
             self.warmup.start(self.WARMUP_DELAY_MS)
 
     def _warmup_steps(self):
-        """Wait for the start-up layout, then each page in rail order, the Settings window and its other tabs."""
+        """Wait for the start-up layout; each page in rail order; build the Settings window and its other tabs
+        (withdrawn); then map it once off screen and show each of its tabs there, so that its first real opening
+        has nothing left to lay out (7.3 s on the Pi 4 without any warm-up, 2.7 s with the window only built)."""
         idle = (lambda: None, lambda: None)
         steps = [idle] + [self._warm_page(key) for key, _text, _icon in self.nav_keys]
         steps.append((self._warm_signal_setup, lambda: None))
         steps += [(self._warm_signal_setup_tab, lambda: None)] * 3
+        steps.append((self._map_signal_setup_off_screen, lambda: None))
+        steps += [(lambda i=i: self._show_signal_setup_tab(i), lambda: None) for i in (1, 2, 3)]
+        steps.append((lambda: self._show_signal_setup_tab(0), self._unmap_signal_setup_off_screen))
         return steps
 
     def _warm_page(self, name):
@@ -165,6 +170,36 @@ class CTkApp(ctk.CTk):
         panel = self.signal_setup_panel
         if panel is not None and panel.winfo_exists() and panel._unbuilt:
             panel._build_tab(next(iter(panel._unbuilt)))
+
+    def _off_screen_ok(self):
+        window = self.signal_setup_window
+        return window is not None and window.winfo_exists() and not self.signal_setup_visible
+
+    def _map_signal_setup_off_screen(self):
+        """Map the withdrawn Settings window outside the screen as an override-redirect window: X creates its
+        windows and Tk lays it out, while the window manager neither places, decorates nor focuses it."""
+        if not self._off_screen_ok():
+            return
+        window = self.signal_setup_window
+        width, height = self.layout.setup_popup_size
+        window.overrideredirect(True)
+        window.geometry(f"{width}x{height}+{-(width + 4000)}+0")
+        window.deiconify()
+
+    def _show_signal_setup_tab(self, index):
+        if not self._off_screen_ok():
+            return
+        names = self.signal_setup_panel.tabs._name_list
+        if index < len(names):
+            self.signal_setup_panel.tabs.set(names[index])
+
+    def _unmap_signal_setup_off_screen(self):
+        window = self.signal_setup_window
+        if window is None or not window.winfo_exists() or not window.overrideredirect():
+            return
+        if not self.signal_setup_visible:
+            window.withdraw()
+        window.overrideredirect(False)
 
     def _queue_tk_gc(self, _event=None):
         """Collect destroyed widgets on the Tk thread, never on an output worker.
@@ -231,6 +266,9 @@ class CTkApp(ctk.CTk):
         window = self.signal_setup_window
         if window is None or not window.winfo_exists():
             window = self._build_signal_setup_window()
+        if window.overrideredirect():                  # opened while the warm-up had it mapped off screen
+            window.withdraw()
+            window.overrideredirect(False)
         if not self.signal_setup_visible:
             if not self._signal_setup_placed:          # centred the first time; later where the user left it
                 width, height = self.layout.setup_popup_size
