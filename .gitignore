@@ -70,3 +70,7 @@ server/mosquitto/passwd
 server/mosquitto/certs/
 server/mosquitto/data/
 server/mosquitto/acl
+
+# Native helpers built on the Pi (make -C hw/native); the sources are committed.
+hw/native/max30102_flicker
+hw/native/max30102_flicker_timing

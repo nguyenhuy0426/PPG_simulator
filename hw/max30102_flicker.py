@@ -22,6 +22,27 @@ SPIN_S = 0.0002        # spin the last 200 us before a deadline: sleep alone ove
 STALL_PERIODS = 4      # behind by more than this: start the schedule again instead of a burst
 STOP_TIMEOUT_S = 1.0   # the process answers "q" within one write; SignalEngine joins its thread for 2 s
 
+# The same writer compiled (hw/native/max30102_flicker.cpp, `make -C hw/native`): same arguments, protocol, schedule
+# and I2C transaction, without the interpreter in the timing loop. FlickerProcess starts it when it is built and newer
+# than its source, else this file; PPG_FLICKER_NATIVE=0 forces this file.
+NATIVE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "native")
+NATIVE_BINARY = os.path.join(NATIVE_DIR, "max30102_flicker")
+NATIVE_SOURCE = os.path.join(NATIVE_DIR, "max30102_flicker.cpp")
+
+
+def native_writer():
+    """Path of the built native writer, or None (not built, older than its source, or disabled)."""
+    if os.environ.get("PPG_FLICKER_NATIVE", "1") == "0":
+        return None
+    try:
+        if not os.access(NATIVE_BINARY, os.X_OK):
+            return None
+        if os.path.exists(NATIVE_SOURCE) and os.path.getmtime(NATIVE_BINARY) < os.path.getmtime(NATIVE_SOURCE):
+            return None     # a stale build: the source changed since it was compiled
+    except OSError:
+        return None
+    return NATIVE_BINARY
+
 
 def run(write, read_levels, rate_hz, peak, clock=time.perf_counter, sleep=time.sleep):
     """Toggle RED until read_levels() returns None. read_levels() returns the new on-levels (may be empty)."""
@@ -104,8 +125,11 @@ class FlickerProcess:
     """App side of the writer process. One instance per run of the MAX30102 output."""
 
     def __init__(self, bus_number, address, rate_hz, peak):
+        native = native_writer()
+        self.native = native is not None
+        program = [native] if native else [sys.executable, os.path.abspath(__file__)]
         self._proc = subprocess.Popen(
-            [sys.executable, os.path.abspath(__file__), str(bus_number), hex(address), str(rate_hz), str(peak)],
+            [*program, str(bus_number), hex(address), str(rate_hz), str(peak)],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         self._last = None
         self.failed = False

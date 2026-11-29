@@ -268,7 +268,9 @@ def test_writer_process_follows_the_levels_and_parks_red(tmp_path, monkeypatch):
         "    def __exit__(self, *a): self.f.close()\n"
         "    def write_byte_data(self, addr, hi, lo): self.f.write(f'{addr} {(hi << 8) | lo}\\n')\n" % str(log_path))
     monkeypatch.setenv("PYTHONPATH", str(tmp_path))
+    monkeypatch.setenv("PPG_FLICKER_NATIVE", "0")      # this file's writer, also where hw/native is built
     writer = FlickerProcess(1, 0x60, 1500, 1000)
+    assert not writer.native
     writer.set_level(800)
     time.sleep(0.3)
     writer.set_level(4000)                      # capped at the peak in the process
@@ -361,7 +363,9 @@ def test_writer_process_parks_red_on_sigterm(tmp_path, monkeypatch):
         "    def __exit__(self, *a): self.f.close()\n"
         "    def write_byte_data(self, addr, hi, lo): self.f.write(f'{addr} {(hi << 8) | lo}\\n')\n" % str(log_path))
     monkeypatch.setenv("PYTHONPATH", str(tmp_path))
+    monkeypatch.setenv("PPG_FLICKER_NATIVE", "0")      # this file's writer, also where hw/native is built
     writer = FlickerProcess(1, 0x60, 1500, 1000)
+    assert not writer.native
     writer.set_level(800)
     time.sleep(0.4)
     writer._proc.send_signal(signal.SIGTERM)
@@ -369,3 +373,99 @@ def test_writer_process_parks_red_on_sigterm(tmp_path, monkeypatch):
     codes = [int(line.split()[1]) for line in log_path.read_text().splitlines()]
     assert writer._proc.returncode == 0 and out.startswith("writes ")
     assert 800 in codes and codes[-1] == 0
+
+
+# ── Native writer (hw/native/max30102_flicker.cpp) ──────────────────────────────────────────────────────────────────
+# Built here with -DFLICKER_FAKE_I2C: the writes go to a log in the fake smbus2's format instead of /dev/i2c-N, so the
+# same checks as for the Python writer run on any host with g++.
+
+@pytest.fixture
+def fake_native(tmp_path, monkeypatch):
+    import shutil
+    import subprocess
+    import hw.max30102_flicker as flicker
+    if shutil.which("g++") is None:
+        pytest.skip("g++ not installed")
+    binary = tmp_path / "max30102_flicker"
+    subprocess.run(["g++", "-O2", "-std=c++17", "-DFLICKER_FAKE_I2C", "-o", str(binary), flicker.NATIVE_SOURCE],
+                   check=True)
+    log_path = tmp_path / "writes.txt"
+    monkeypatch.setattr(flicker, "NATIVE_BINARY", str(binary))
+    monkeypatch.setenv("MAX30102_FLICKER_FAKE_LOG", str(log_path))
+    monkeypatch.delenv("PPG_FLICKER_NATIVE", raising=False)
+    return log_path
+
+
+def _logged(log_path):
+    return [tuple(map(int, line.split())) for line in log_path.read_text().splitlines()]
+
+
+def test_native_writer_follows_the_levels_and_parks_red(fake_native):
+    from hw.max30102_flicker import FlickerProcess
+    writer = FlickerProcess(1, 0x60, 1500, 1000)
+    assert writer.native
+    writer.set_level(800)
+    time.sleep(0.3)
+    writer.set_level(4000)                      # capped at the peak in the process
+    time.sleep(0.3)
+    writes, errors, status = writer.stop()
+    rows = _logged(fake_native)
+    codes = [code for addr, code in rows]
+    assert status == 0 and errors == 0
+    assert all(addr == 0x60 for addr, _ in rows)
+    assert writes == len(codes) - 1             # plus the parking write
+    assert codes[-1] == 0
+    assert set(codes[1:-1:2]) == {0}            # every second write is the off level, as in run()
+    assert 800 in codes and 1000 in codes and max(codes) == 1000
+    assert 0.8 * 1500 * 0.6 <= writes <= 1.1 * 1500 * 0.6
+
+
+def test_native_writer_parks_red_on_sigterm(fake_native):
+    import signal
+    from hw.max30102_flicker import FlickerProcess
+    writer = FlickerProcess(1, 0x60, 1500, 1000)
+    writer.set_level(800)
+    time.sleep(0.4)
+    writer._proc.send_signal(signal.SIGTERM)
+    out, _ = writer._proc.communicate(timeout=2)
+    codes = [code for _, code in _logged(fake_native)]
+    assert writer._proc.returncode == 0 and out.startswith("writes ")
+    assert 800 in codes and codes[-1] == 0
+
+
+def test_native_writer_stops_on_end_of_stdin_and_on_a_malformed_line(fake_native):
+    import subprocess
+    import hw.max30102_flicker as flicker
+    done = subprocess.run([flicker.NATIVE_BINARY, "1", "0x60", "1500", "1000"], input="300\n", text=True,
+                          capture_output=True, timeout=5)
+    assert done.returncode == 0 and done.stdout.startswith("writes ")
+    bad = subprocess.run([flicker.NATIVE_BINARY, "1", "0x60", "1500", "1000"], input="300\nabc\n", text=True,
+                         capture_output=True, timeout=5)
+    assert bad.returncode == 1 and bad.stdout.startswith("writes ")    # parked and counted, as the Python writer
+    assert _logged(fake_native)[-1][1] == 0
+
+
+def test_native_writer_rejects_bad_arguments(fake_native):
+    import subprocess
+    import hw.max30102_flicker as flicker
+    for argv in (["1", "0x60", "1500"], ["1", "0x60", "0", "1000"], ["1", "0x60", "1500", "5000"],
+                 ["x", "0x60", "1500", "1000"]):
+        assert subprocess.run([flicker.NATIVE_BINARY, *argv], capture_output=True, timeout=5).returncode == 2
+
+
+def test_native_writer_is_used_only_when_built_newer_than_its_source(tmp_path, monkeypatch):
+    import hw.max30102_flicker as flicker
+    binary, source = tmp_path / "bin", tmp_path / "src.cpp"
+    source.write_text("// source")
+    monkeypatch.setattr(flicker, "NATIVE_BINARY", str(binary))
+    monkeypatch.setattr(flicker, "NATIVE_SOURCE", str(source))
+    monkeypatch.delenv("PPG_FLICKER_NATIVE", raising=False)
+    assert flicker.native_writer() is None                       # not built
+    binary.write_text("#!/bin/sh\n")
+    binary.chmod(0o755)
+    os.utime(source, (time.time() + 60, time.time() + 60))
+    assert flicker.native_writer() is None                       # older than its source
+    os.utime(binary, (time.time() + 120, time.time() + 120))
+    assert flicker.native_writer() == str(binary)
+    monkeypatch.setenv("PPG_FLICKER_NATIVE", "0")
+    assert flicker.native_writer() is None                       # forced off
