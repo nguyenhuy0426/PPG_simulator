@@ -102,7 +102,13 @@ COPY = {
         max30102_limits="One RED channel carries no SpO₂ for the sensor: it measures the pulse rate only. "
                         "The OPT101 reading pauses while this output runs. Bench check, not a clinical "
                         "measurement.",
-        max30102_enable="MAX30102 mode", apply_max30102="Apply MAX30102 mode",
+        max30102_enable="MAX30102 mode (tick = on, untick = off; takes effect at once)",
+        max30102_on="ON: Run drives the RED LED only (IR off) for a MAX30102; the OPT101 reading pauses while "
+                    "it runs. Untick to go back to normal IR + RED output.",
+        max30102_off="OFF: Run drives both IR and RED LEDs and the OPT101s read normally.",
+        max30102_toast_on="MAX30102 mode on", max30102_toast_off="MAX30102 mode off",
+        max30102_not_saved="MAX30102 mode changed, but config.json could not be written: it will not survive a "
+                           "restart.",
         waveforms={}, noises={}),
     "vi": dict(
         tab_amplitude="Biên độ & hình dạng", tab_respiration="Hô hấp", tab_noise="Nhiễu & hiệu chuẩn",
@@ -150,7 +156,13 @@ COPY = {
         max30102_limits="Chỉ một kênh RED nên cảm biến không đo được SpO₂: chỉ đo nhịp tim. Việc đọc OPT101 "
                         "tạm dừng trong lúc phát chế độ này. Đây là kiểm tra trên bàn thử, không phải phép đo "
                         "lâm sàng.",
-        max30102_enable="Chế độ MAX30102", apply_max30102="Áp dụng chế độ MAX30102",
+        max30102_enable="Chế độ MAX30102 (tick = bật, bỏ tick = tắt; có hiệu lực ngay)",
+        max30102_on="ĐANG BẬT: Phát chỉ dùng LED RED (LED IR tắt) cho MAX30102; OPT101 tạm dừng đọc trong lúc "
+                    "phát. Bỏ tick để về phát IR + RED bình thường.",
+        max30102_off="ĐANG TẮT: Phát dùng cả LED IR và RED, hai OPT101 đọc bình thường.",
+        max30102_toast_on="Đã bật chế độ MAX30102", max30102_toast_off="Đã tắt chế độ MAX30102",
+        max30102_not_saved="Đã đổi chế độ MAX30102 nhưng không ghi được config.json: lần khởi động sau sẽ không "
+                           "giữ lựa chọn này.",
         # Option-menu labels for the model identifiers (English shows the identifiers themselves).
         waveforms=dict(ppg="PPG", sine="Hình sin", triangle="Tam giác", square="Vuông"),
         noises=dict(none="Không", proportional="Tỉ lệ", white="Nhiễu trắng", sine="Hình sin",
@@ -311,14 +323,41 @@ class AdvancedFrame(ctk.CTkFrame):
         self._note(b, 0, t["max30102_note"].format(rate=MAX30102_WRITE_HZ))
         self._note(b, 1, t["max30102_preset"].format(dc=MAX30102_DC_MV, ac=MAX30102_AC_MV, peak=MAX30102_PEAK_MAX_MV))
         self.max30102_var = ctk.BooleanVar(value=self.engine.max30102_mode)
-        ctk.CTkCheckBox(b, text=t["max30102_enable"], variable=self.max30102_var).grid(
-            row=2, column=0, sticky="w", padx=12, pady=10)
-        self._note(b, 3, t["max30102_user"])
-        self._note(b, 4, t["max30102_limits"])
-        self._apply_button("apply_max30102", self.on_apply_max30102)
+        ctk.CTkCheckBox(b, text=t["max30102_enable"], variable=self.max30102_var,
+                        command=self.on_toggle_max30102).grid(row=2, column=0, columnspan=2, sticky="w", padx=12,
+                                                              pady=(10, 2))
+        self.max30102_state = T.label(b, "", 12, True, anchor="w", justify="left")
+        self.max30102_state.grid(row=3, column=0, columnspan=2, sticky="ew", padx=12, pady=(2, 8))
+        self._note(b, 4, t["max30102_user"])
+        self._note(b, 5, t["max30102_limits"])
+        self._paint_max30102()
 
-    def on_apply_max30102(self):
-        self._apply(lambda: self.engine.set_max30102_mode(self.max30102_var.get()))
+    def on_toggle_max30102(self):
+        """The box is the switch: ticking turns the mode on at once, unticking turns it off. There is no separate
+        Apply step (a box that only counted after Apply showed 'off' while the output still ran in the mode).
+        The choice is saved at once, like the AC balance and beep switches."""
+        from config_store import load_config, save_config
+        enabled = bool(self.max30102_var.get())
+        self.engine.set_max30102_mode(enabled)
+        self._paint_max30102()
+        config = load_config()
+        config["max30102_mode"] = enabled
+        if save_config(config):
+            self.status.configure(text=self.t["max30102_on" if enabled else "max30102_off"], text_color=T.ACCENT)
+        else:
+            self.status.configure(text=self.t["max30102_not_saved"], text_color=T.ERROR)
+        self._show_toast(self.t["max30102_toast_on" if enabled else "max30102_toast_off"])
+
+    def _paint_max30102(self):
+        """Box and state line follow the engine, whoever changed the mode."""
+        if self.max30102_var is None:
+            return
+        enabled = self.engine.max30102_mode
+        if bool(self.max30102_var.get()) != enabled:
+            self.max30102_var.set(enabled)
+        text = self.t["max30102_on" if enabled else "max30102_off"]
+        if self.max30102_state.cget("text") != text:
+            self.max30102_state.configure(text=text, text_color=T.WARN if enabled else T.OK)
 
     def _number(self, key, optional=False):
         text = self.entries[key].get().strip()
@@ -444,6 +483,7 @@ class AdvancedFrame(ctk.CTkFrame):
             if self._user_hold.get(key, 0.0) > now:
                 continue
             var.set(bool(getattr(p, key)))
+        self._paint_max30102()
 
     def _build_tab(self, name):
         """Fill a tab on its first showing and load its fields from the engine."""
@@ -482,5 +522,4 @@ class AdvancedFrame(ctk.CTkFrame):
     def on_show(self):
         self._user_hold.clear()
         self._load(set(self.entries), set(self.vars), set(self._menus()))
-        if self.max30102_var is not None:
-            self.max30102_var.set(self.engine.max30102_mode)
+        self._paint_max30102()

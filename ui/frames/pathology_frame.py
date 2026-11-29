@@ -3,7 +3,7 @@ import time
 import customtkinter as ctk
 
 from calibration import r_target_from_spo2
-from config import DAC_ADDR_IR, DAC_ADDR_RED, DRY_RUN, FS_TIMER_HZ
+from config import DAC_ADDR_IR, DAC_ADDR_RED, DRY_RUN, FS_TIMER_HZ, MAX30102_WRITE_HZ
 from core.signal_engine import SignalEngine
 from hw.beeper import HeartBeeper
 from models import limits
@@ -306,6 +306,8 @@ class PathologyFrame(ctk.CTkFrame):
             self._dac_error_base = errors
             if not DRY_RUN and not dac.is_ready:
                 return T.ERROR, text(lang, "status_stopped"), text(lang, "status_stopped_no_dac").format(**addresses)
+            if engine.max30102_mode:    # say so before Run: the mode changes what Run sends and pauses the OPT101s
+                return T.WARN, text(lang, "status_stopped"), text(lang, "status_max30102_armed")
             return T.FAINT, text(lang, "status_stopped"), text(lang, "status_stopped_detail")
         if engine.is_calibrating:
             headline = text(lang, "status_calibrating")
@@ -321,6 +323,9 @@ class PathologyFrame(ctk.CTkFrame):
         if ir_err or red_err:
             return (T.ERROR, text(lang, "status_dac_errors"),
                     text(lang, "status_dac_errors_detail").format(ir_err=ir_err, red_err=red_err))
+        if engine.max30102_mode and not engine.is_calibrating:
+            return (T.OK, headline or text(lang, "status_max30102"),
+                    text(lang, "status_max30102_detail").format(red=DAC_ADDR_RED, rate=MAX30102_WRITE_HZ))
         return (T.OK, headline or text(lang, "status_emitting"),
                 text(lang, "status_emitting_detail").format(rate=FS_TIMER_HZ, **addresses))
 

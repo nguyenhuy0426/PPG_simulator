@@ -92,6 +92,7 @@ class NeuralFrame(ctk.CTkFrame):
         self._process = None
         self._stdout = self._stderr = None
         self._busy, self._was_playing, self._pending = False, False, None
+        self._own_clip = None      # the clip this page put on the LEDs (see _playing)
         self._busy_mode = None
         self._last_live_render = 0.0
         u = T.ui
@@ -409,31 +410,39 @@ class NeuralFrame(ctk.CTkFrame):
     def render(self):
         t=COPY[self.language]
         preview=self.previews.get(self.mode)
-        K.set_running(self.play_btn,self.engine.is_waveform_playing,t['play'],t['stop'])
+        K.set_running(self.play_btn,self._playing(),t['play'],t['stop'])
         self.play_btn.configure(state='normal' if preview is not None and not self._busy else 'disabled')
         self.export_btn.configure(state='normal' if preview is not None else 'disabled')
         self.save_rec_btn.configure(state='normal' if preview is not None else 'disabled')
-        if not self.engine.is_waveform_playing:
+        if not self._playing():
             start=self.seek.get()
             self._draw_tx([s for s in self.clip().samples if start<=s[0]<=start+8] if preview else [],
                           [s for s in self._reference_rows() if start<=s[0]<=start+8])
-        if preview and not self.engine.is_waveform_playing and not self._busy:
+        if preview and not self._playing() and not self._busy:
             self.status.configure(text=self._status_detail(preview),text_color=T.MUTED)
 
+    def _playing(self):
+        """This page's own clip is on the LEDs. A recording started on the Recordings page is a clip as well;
+        Neural must neither show that one as its own nor stop it when this page is left or its controls move."""
+        return (self._own_clip is not None and self.engine.current_clip is self._own_clip
+                and self.engine.is_waveform_playing)
+
     def _stop_owned_output(self):
-        if self.engine.is_waveform_playing:
+        if self._playing():
             self.engine.stop_simulation()
 
     def toggle_output(self):
         try:
-            if self.engine.is_waveform_playing:
+            if self._playing():
                 self.engine.stop_simulation()
                 self.status.configure(text=COPY[self.language]['stopped'])
             else:
                 if self._pending is not None:
                     self.after_cancel(self._pending)
                     self._apply_adjustment()
-                self.engine.start_waveform(self.clip())
+                clip=self.clip()
+                self.engine.start_waveform(clip)
+                self._own_clip=clip
                 self._was_playing=True
             self.render()
         except (ValueError,RuntimeError) as exc:
@@ -443,7 +452,7 @@ class NeuralFrame(ctk.CTkFrame):
     def remote_parts(self):
         from comm.ble_remote import preview_parts
         from ui.remote import color_kind
-        playing=self.engine.is_waveform_playing
+        playing=self._playing()
         state={'mode':self.mode,'prof':self.profile,'ml':self._mode_label(),'hr':float(self.hr_slider.get()),
                'lo':float(self.hr_min_slider.get()),'hi':float(self.hr_max_slider.get()),
                'dc':float(self.dc_slider.get()),'ac':float(self.ac_slider.get()),'seek':float(self.seek.get()),
@@ -464,7 +473,7 @@ class NeuralFrame(ctk.CTkFrame):
         """While a window plays: (clip time, generated mV, real reference mV at that time), as the TX card draws
         them; [] otherwise (the idle card is the preview, sent as parts)."""
         from bisect import bisect_left
-        if not self.engine.is_waveform_playing:
+        if not self._playing():
             return []
         preview=self.previews.get('Real sequence' if self.mode in GAN_MODES else 'Real reference')
         key=(id(preview),float(self.dc_slider.get()),float(self.ac_slider.get()))
@@ -512,7 +521,7 @@ class NeuralFrame(ctk.CTkFrame):
         if self._transfer is not None and request.get('exp_ok')==self._transfer[0]:
             self._transfer=None
             self.status.configure(text=COPY[self.language]['sent'],text_color=T.MUTED)
-        if 'play' in request and bool(request['play'])!=bool(self.engine.is_waveform_playing):
+        if 'play' in request and bool(request['play'])!=bool(self._playing()):
             if self._busy:
                 return
             self.toggle_output()
@@ -537,7 +546,7 @@ class NeuralFrame(ctk.CTkFrame):
                         name=self._busy_mode,elapsed=elapsed,typical=TYPICAL_S[self._busy_mode],limit=limit),
                         text_color=T.MUTED)
         self.rx_panel.periodic_update()
-        playing=self.engine.is_waveform_playing
+        playing=self._playing()
         if playing:
             # Redraw at 10 fps; acquisition and DAC timing remain independent.
             now=time.monotonic()

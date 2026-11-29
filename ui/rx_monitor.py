@@ -58,6 +58,8 @@ _PANEL = {
         "dry-run": ("Mô phỏng", "Không có dữ liệu ADC thật", "Chế độ dry-run không đọc Grove 0x08"),
         "init": ("Đang chờ", "Đang chờ mẫu ADC đầu tiên", ""),
         "stale": ("Dữ liệu cũ", "Không có mẫu mới", "Mẫu cuối quá 0.5 s"),
+        "paused": ("Tạm dừng", "OPT101 tạm dừng trong chế độ MAX30102",
+                   "Chế độ MAX30102 chỉ phát LED RED; tắt ở Cài đặt → MAX30102 để đo lại"),
         "error": ("Lỗi", "Lỗi đọc ADC", "Kiểm tra Grove Base Hat 0x08 và cáp"),
         "invalid": ("Lỗi", "Mẫu ADC không hợp lệ", ""),
         "disconnected": ("Mất kết nối", "Mất kết nối ADC", "Kiểm tra Grove Base Hat 0x08 và cáp"),
@@ -69,6 +71,8 @@ _PANEL = {
         "dry-run": ("Simulated", "No physical ADC data", "Dry-run mode does not read Grove 0x08"),
         "init": ("Waiting", "Waiting for the first ADC sample", ""),
         "stale": ("Stale", "No fresh samples", "Last sample is older than 0.5 s"),
+        "paused": ("Paused", "OPT101 paused in MAX30102 mode",
+                   "MAX30102 mode drives the RED LED only; turn it off in Settings → MAX30102 to read again"),
         "error": ("Error", "ADC read error", "Check the Grove Base Hat 0x08 and cable"),
         "invalid": ("Error", "Invalid ADC sample", ""),
         "disconnected": ("Disconnected", "ADC disconnected", "Check the Grove Base Hat 0x08 and cable"),
@@ -86,6 +90,10 @@ def channel_view(receiver, channel, now, window_s):
     status = receiver.channel_status(channel)
     if status == "disabled" or receiver.is_simulated:
         return ("disabled" if status == "disabled" else "dry-run"), ()
+    if status in ("ok", "saturated", "init") and not getattr(receiver, "is_running", True):
+        # Only the MAX30102 output stops a ready receiver (SignalEngine._flicker_start); its old samples are not
+        # live data, so the lane says why it is empty instead of "stale".
+        return "paused", ()
     if status in ("ok", "saturated") and receiver.is_stale(channel, now=now):
         status = "stale"
     since = getattr(receiver, "get_samples_since", None)
