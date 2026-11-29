@@ -58,6 +58,9 @@ class TestModesAcrossPages(unittest.TestCase):
     def tearDown(self):
         self.engine.stop_simulation()
         self.engine.set_max30102_mode(False)
+        # The engine keeps the last clip after a stop (current_clip); later test modules fake engine._running and
+        # would read that as a clip still playing.
+        self.engine._waveform_clip = None
 
     def _settings_max30102(self):
         app = self.app
@@ -90,6 +93,31 @@ class TestModesAcrossPages(unittest.TestCase):
             self.assertIn("ĐANG TẮT", panel.max30102_state.cget("text"))
             self.assertEqual(saved[-1]["heart_rate"], 75.0)                     # the rest of the config kept
         self.app.close_signal_setup()
+
+    def test_ac_balance_and_beep_are_switched_in_settings_not_on_the_classic_page(self):
+        app = self.app
+        page = app.frames["Pathology"]
+        self.assertFalse(hasattr(page, "balance_btn") or hasattr(page, "beep_btn"))
+        saved = []
+        beep0, balance0 = page.beeper.enabled, app.ac_balance.enabled
+        with mock.patch("config_store.load_config", return_value={}), \
+                mock.patch("config_store.save_config", side_effect=lambda c: saved.append(dict(c)) or True):
+            app.open_signal_setup()
+            app.update()
+            self.assertTrue(app.beep_button.winfo_ismapped() and app.ac_balance_button.winfo_ismapped())
+            app.beep_button.invoke()
+            self.assertEqual(page.beeper.enabled, not beep0)
+            self.assertEqual(saved[-1]["beep_enabled"], not beep0)
+            self.assertIn("bật" if not beep0 else "tắt", app.beep_button.cget("text"))
+            app.ac_balance_button.invoke()
+            self.assertEqual(app.ac_balance.enabled, not balance0)
+            self.assertIn("bật" if not balance0 else "tắt", app.ac_balance_button.cget("text"))
+            page.toggle_beep()                              # the phone's beep request, Settings follows it
+            app.update_gui()
+            self.assertIn("bật" if beep0 else "tắt", app.beep_button.cget("text"))
+            app.ac_balance_button.invoke()                  # back as it was
+        app.close_signal_setup()
+        self.assertEqual((page.beeper.enabled, app.ac_balance.enabled), (beep0, balance0))
 
     def test_the_box_follows_the_engine_when_the_mode_changes_elsewhere(self):
         panel = self._settings_max30102()

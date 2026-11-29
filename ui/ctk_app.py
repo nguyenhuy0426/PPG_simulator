@@ -313,6 +313,21 @@ class CTkApp(ctk.CTk):
         self.language_menu.grid(row=0, column=1, padx=(0, 10), pady=8)
         self.language_hint = T.label(language_bar, text(self.language, "language_hint"), 10, text_color=T.MUTED, anchor="w")
         self.language_hint.grid(row=0, column=2, sticky="ew", padx=(0, 12), pady=8)
+        rx_bar = ctk.CTkFrame(window, fg_color=T.PANEL)
+        rx_bar.grid(row=1, column=0, sticky="ew", padx=self.layout.outer_pad, pady=(6, 0))
+        rx_bar.grid_columnconfigure(3, weight=1)
+        self.rx_options_label = T.label(rx_bar, text(self.language, "rx_options"), 12, True)
+        self.rx_options_label.grid(row=0, column=0, padx=(12, 8), pady=8)
+        self.ac_balance_button = T.outline_button(rx_bar, "", width=150, command=self._toggle_ac_balance)
+        if self.ac_balance is not None:
+            self.ac_balance_button.grid(row=0, column=1, padx=(0, 8), pady=8)
+        self.beep_button = T.outline_button(rx_bar, "", width=140, command=self._toggle_beep)
+        self.beep_button.grid(row=0, column=2, padx=(0, 10), pady=8)
+        self.rx_options_hint = T.label(rx_bar, text(self.language, "rx_options_hint"), 10, text_color=T.MUTED,
+                                       anchor="w", justify="left")
+        self.rx_options_hint.grid(row=0, column=3, sticky="ew", padx=(0, 12), pady=8)
+        self._rx_options_shown = None
+        self._paint_rx_options()
         ble_bar = ctk.CTkFrame(window, fg_color=T.PANEL)
         ble_bar.grid(row=2, column=0, sticky="ew", padx=self.layout.outer_pad, pady=(6, 0))
         ble_bar.grid_columnconfigure(2, weight=1)
@@ -415,6 +430,9 @@ class CTkApp(ctk.CTk):
             self.language_hint.configure(text=text(language, "language_hint"))
             self.ble_label.configure(text=text(language, "ble"))
             self._paint_ble()
+            self.rx_options_label.configure(text=text(language, "rx_options"))
+            self.rx_options_hint.configure(text=text(language, "rx_options_hint"))
+            self._paint_rx_options()
             # Tab names and every form label are built in the panel's language: rebuild it (unapplied edits on
             # the form are dropped; Apply is still required for values).
             self.signal_setup_panel.destroy()
@@ -472,6 +490,30 @@ class CTkApp(ctk.CTk):
         self.signal_setup_visible = False
         self.signal_setup_bubble.set_active(False)
 
+    def _toggle_ac_balance(self):
+        self.frames["Pathology"].toggle_ac_balance()
+        self._paint_rx_options()
+
+    def _toggle_beep(self):
+        self.frames["Pathology"].toggle_beep()
+        self._paint_rx_options()
+
+    def _paint_rx_options(self):
+        """AC balance and beep switches in Settings; the beep may also change from the phone."""
+        if getattr(self, "beep_button", None) is None or not self.beep_button.winfo_exists():
+            return
+        page = self.frames["Pathology"]
+        balance = self.ac_balance is not None and self.ac_balance.enabled
+        beep = bool(page.beeper.enabled)
+        shown = (self.language, balance, beep)
+        if shown == self._rx_options_shown:
+            return
+        self._rx_options_shown = shown
+        self.ac_balance_button.configure(text=text(self.language, "acbal_on" if balance else "acbal_off"),
+                                         text_color=T.ACCENT if balance else T.MUTED)
+        self.beep_button.configure(text=text(self.language, "beep_on" if beep else "beep_off"),
+                                   text_color=T.ACCENT if beep else T.MUTED)
+
     def toggle_signal_setup(self):
         if self.signal_setup_visible:
             self.close_signal_setup()
@@ -508,6 +550,7 @@ class CTkApp(ctk.CTk):
         if self.signal_setup_visible:
             self.signal_setup_panel.periodic_update()
             self._paint_ble()
+            self._paint_rx_options()
         stats = self.engine.get_stats()
         self._paint_mode()
         values = (("buffer", stats["buffer_fill"]), ("lost", stats["dropped_samples"]),
