@@ -55,6 +55,17 @@ def test_load_skips_the_random_init_but_not_the_weights(tmp_path):
     assert not loaded.training and all(p.device.type == "cpu" for p in loaded.parameters())
 
 
+def test_mmap_load_has_the_same_weights_and_samples_the_same_window(tmp_path):
+    """The app loads with mmap=True (core/apft_preview.py): the weights stay file-backed, the output must not change."""
+    path = checkpoint(tmp_path, tiny(4))
+    copied, mapped = apft_fast.fast(apft_fast.load(path)), apft_fast.fast(apft_fast.load(path, mmap=True))
+    for (name, a), (_, b) in zip(copied.state_dict().items(), mapped.state_dict().items()):
+        assert torch.equal(a, b), name
+    with torch.inference_mode():
+        hr = torch.tensor([75., 120.])
+        assert torch.equal(mapped.generate(2, steps=16, seed=11, hr=hr), copied.generate(2, steps=16, seed=11, hr=hr))
+
+
 def test_int8_model_gives_a_valid_window(tmp_path):
     q = apft_fast.fast(apft_fast.quantize(apft_fast.load(checkpoint(tmp_path, tiny(3)))))
     assert isinstance(q.embed, torch.nn.Linear)              # left in float: sample_patches reads its dtype

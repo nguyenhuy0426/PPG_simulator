@@ -34,8 +34,9 @@ class APFTSequenceGenerator:
             raise ValueError('APFT generator checksum mismatch')
         # Same weights and samples as build(torch.load(...)), faster on the Pi 4 (core/apft_fast.py): no random init
         # of the 100 M parameters before they are overwritten (10.2 -> 6.6 s), and the flow head's (h, t) terms
-        # computed once per patch (94.8 -> 45.7 s per window, identical output).
-        self.model = apft_fast.fast(apft_fast.load(path, mmap=False))
+        # computed once per patch (94.8 -> 45.7 s per window, identical output). mmap: the weights stay in the page
+        # cache the checksum just filled instead of a second, anonymous 383 MB copy (identical output).
+        self.model = apft_fast.fast(apft_fast.load(path, mmap=True))
 
     def window(self, seed, heart_rate=75.):
         """One validated 30 s, 40 Hz min-max window as 1200 floats."""

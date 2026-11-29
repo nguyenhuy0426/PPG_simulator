@@ -6,7 +6,11 @@
    it is computed once for the `steps` distinct times as one batched matrix product instead of 2*steps-1 single-row
    products. The ODE itself is unchanged.
 2. Loading without the random initialisation: the network is built on the meta device and the checkpoint tensors are
-   assigned in place (load_state_dict assign=True). On the Pi 4 mmap=True was slower (11.6 s vs 6.4-6.9 s).
+   assigned in place (load_state_dict assign=True). mmap=True loads straight from a checkpoint in the page cache: on
+   its own (cold file) it was slower on the Pi 4 (11.6 s vs 6.4-6.9 s), but the worker reads the whole file for its
+   checksum first, and then mmap=True loads in 1.4 s instead of 2.5 s, runs a window 1.5 s slower (pages faulted in
+   on first use), gives the same window, and keeps the 383 MB of weights as clean, shared page cache instead of a
+   second, anonymous copy: RssAnon 561 -> 177 MB (docs/hardware-validation/2026-11-29-pi4-perf).
 3. Dynamic int8 (torch.ao.quantization.quantize_dynamic on nn.Linear, qnnpack on ARM): 21.7 s per window on the Pi 4
    but it shifts the generated distribution (mean feature 1 - KS against fp32 0.82-0.86 where fp32 against itself
    with another seed is 0.91; amp_cv 0.69), so the app does not use it. torch.ao.quantization is deprecated in
