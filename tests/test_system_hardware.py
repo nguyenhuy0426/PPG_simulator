@@ -67,8 +67,9 @@ def test_checks_pass_a_receiver_that_follows_the_leds():
 
 
 def test_checks_flag_a_receiver_that_does_not_see_the_leds():
-    """The 2026-11-29 rig: the OPT101 level does not move with the LEDs and 50 Hz pickup makes a large but
-    pulse-free swing; the swing check alone would pass, the LED-response and rate checks must not."""
+    """The 2026-11-29 morning rig (OPT101 modules unplugged): the level does not move with the LEDs and 50 Hz
+    pickup makes a large but pulse-free swing; the swing check alone would pass, the LED-response and rate checks
+    must not."""
     _summary, checks = _script().summarise(_result(dark_mv=40.0, lit_mv=45.0, swing_mv=150.0, hr=None,
                                                    reason="unclear"))
     failed = {c["name"] for c in checks if not c["passed"]}

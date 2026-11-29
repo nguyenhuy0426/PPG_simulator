@@ -1,0 +1,34 @@
+{"note": "Pi 4, ~/ppg_perf_test, probe PPG_PERF_PAGETIME=1 (docs/hardware-validation/2026-11-29-pi4-perf/tools/probe/sitecustomize.py). Clicks on the nav rail every 3-4 s via tools/ui.sh. settle_ms = until two idle passes see no <Configure> event. Lines copied from ~/.cache/ppg-perf/probe.log."}
+{"run": "before (d1968ac9), 1st start", "page_switch": "None->Pathology", "call_ms": 83.6, "settle_ms": 4101.0, "configures": 269}
+{"run": "before (d1968ac9), 1st start", "page_switch": "Pathology->Calibration", "call_ms": 50.5, "settle_ms": 2639.6, "configures": 154}
+{"run": "before (d1968ac9), 1st start", "page_switch": "Calibration->Playback", "call_ms": 51.2, "settle_ms": 1975.8, "configures": 111}
+{"run": "before (d1968ac9), 1st start", "page_switch": "Playback->Neural", "call_ms": 54.2, "settle_ms": 2667.3, "configures": 148}
+{"run": "before (d1968ac9), 1st start", "page_switch": "Neural->Pathology", "call_ms": 47.0, "settle_ms": 47.0, "configures": 0}
+{"run": "before (d1968ac9), 1st start", "page_switch": "Calibration->Playback (2nd visit)", "call_ms": 64.2, "settle_ms": 212.1, "configures": 5}
+{"run": "before (d1968ac9), 2nd start", "page_switch": "Pathology->Calibration", "call_ms": 56.6, "settle_ms": 2686.9, "configures": 154, "tk_cpu_ms": 717.0, "process_cpu_ms": 1234.1, "wall_ms": 2738.7}
+{"run": "before (d1968ac9), 2nd start", "page_switch": "Calibration->Playback", "call_ms": 47.6, "settle_ms": 2042.5, "configures": 111, "tk_cpu_ms": 486.6, "process_cpu_ms": 884.6, "wall_ms": 2047.7}
+{"run": "before (d1968ac9), 2nd start", "page_switch": "Playback->Neural", "call_ms": 51.1, "settle_ms": 2684.6, "configures": 148, "tk_cpu_ms": 680.1, "process_cpu_ms": 1223.2, "wall_ms": 2722.7}
+{"run": "before (d1968ac9), 2nd start", "page_switch": "Neural->Pathology", "call_ms": 47.8, "settle_ms": 47.8, "configures": 0, "tk_cpu_ms": 54.8, "process_cpu_ms": 80.2, "wall_ms": 123.7}
+{"run": "before (d1968ac9), 3rd start", "open_signal_setup": "1st", "call_ms": 1585.3, "settle_ms": 7251.3, "tk_cpu_ms": 2744.4}
+{"run": "before (d1968ac9), 3rd start", "open_signal_setup": "2nd", "call_ms": 79.6, "settle_ms": 79.6, "tk_cpu_ms": 76.1}
+{"run": "warm-up, window withdrawn only (565c7a1a+8c5f336f)", "warmup_done_since_start_s": 29.32}
+{"run": "warm-up, window withdrawn only (565c7a1a+8c5f336f)", "page_switch": "Pathology->Calibration", "call_ms": 60.9, "settle_ms": 60.9, "configures": 0, "wall_ms": 118.2}
+{"run": "warm-up, window withdrawn only (565c7a1a+8c5f336f)", "page_switch": "Calibration->Playback", "call_ms": 62.9, "settle_ms": 195.2, "configures": 4, "wall_ms": 236.1}
+{"run": "warm-up, window withdrawn only (565c7a1a+8c5f336f)", "page_switch": "Playback->Neural", "call_ms": 54.9, "settle_ms": 54.9, "configures": 0, "wall_ms": 121.2}
+{"run": "warm-up, window withdrawn only (565c7a1a+8c5f336f)", "open_signal_setup": "1st", "call_ms": 121.0, "settle_ms": 2672.2, "tk_cpu_ms": 857.9}
+{"run": "warm-up, window withdrawn only (565c7a1a+8c5f336f)", "open_signal_setup": "2nd", "call_ms": 115.3, "settle_ms": 115.3, "tk_cpu_ms": 157.9}
+{"run": "warm-up + off-screen map (00985657)", "warmup_done_since_start_s": 34.35}
+{"run": "warm-up + off-screen map", "page_switch": "Pathology->Calibration", "call_ms": 42.3, "settle_ms": 42.3, "configures": 0, "wall_ms": 142.9}
+{"run": "warm-up + off-screen map", "page_switch": "Calibration->Playback", "call_ms": 58.4, "settle_ms": 206.5, "configures": 4, "wall_ms": 256.6}
+{"run": "warm-up + off-screen map", "page_switch": "Playback->Neural", "call_ms": 49.5, "settle_ms": 49.5, "configures": 0, "wall_ms": 122.9}
+{"run": "warm-up + off-screen map", "page_switch": "Neural->Pathology", "call_ms": 41.0, "settle_ms": 41.0, "configures": 0, "wall_ms": 139.0}
+{"run": "warm-up + off-screen map", "open_signal_setup": "1st", "call_ms": 109.9, "settle_ms": 617.8, "tk_cpu_ms": 285.9}
+{"run": "warm-up + off-screen map + Receiver bar (4ffcfcdd)", "warmup_done_since_start_s": 31.06}
+{"run": "warm-up + off-screen map + Receiver bar (4ffcfcdd)", "open_signal_setup": "1st", "call_ms": 112.4, "settle_ms": 575.1, "tk_cpu_ms": 269.8}
+{"run": "GUI Classic 5 min with page cycling (4ffcfcdd, two-idle-pass settle)", "page_switch": "Pathology->Calibration (1st visit, warm-up step ended after 0.15 s)", "call_ms": 77.2, "settle_ms": 4486.0, "configures": 154}
+{"run": "150 ms quiet settle (8dd9bca4), Classic started 10 s after launch", "warmup_done_since_start_s": 41.59}
+{"run": "150 ms quiet settle (8dd9bca4), Classic running", "page_switch": "Pathology->Calibration", "call_ms": 84.2, "settle_ms": 84.2, "configures": 0, "wall_ms": 181.5}
+{"run": "150 ms quiet settle (8dd9bca4), Classic running", "page_switch": "Calibration->Playback", "call_ms": 78.7, "settle_ms": 246.6, "configures": 4, "wall_ms": 294.5}
+{"run": "150 ms quiet settle (8dd9bca4), Classic running", "page_switch": "Playback->Neural", "call_ms": 74.3, "settle_ms": 74.3, "configures": 0, "wall_ms": 171.5}
+{"run": "150 ms quiet settle (8dd9bca4), Classic running", "page_switch": "Neural->Pathology", "call_ms": 76.8, "settle_ms": 76.8, "configures": 0, "wall_ms": 149.7}
+{"run": "150 ms quiet settle (8dd9bca4), Classic running", "open_signal_setup": "1st", "call_ms": 130.8, "settle_ms": 918.5, "tk_cpu_ms": 410.5}

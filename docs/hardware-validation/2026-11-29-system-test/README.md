@@ -1,5 +1,10 @@
 # Kiểm thử toàn hệ thống và độ ổn định của hai OPT101 (29/11/2026)
 
+> **Cập nhật 20:11–21:20:** nguyên nhân của "LED không tới OPT101" là **hai module OPT101 chưa được cắm**: chân A4/A0
+> để hở nên bắt nhiễu 50 Hz. Sau khi cắm lại, mọi phép kiểm trên rig đều đạt, và nhịp RX đọc được ở 100 % cửa sổ.
+> Xem **mục 7**, với các sửa giao diện cùng ngày: tốc độ chuyển trang, công tắc MAX30102, Cân bằng AC và Tiếng bíp
+> chuyển vào Cài đặt. Mục 1–6 bên dưới giữ nguyên như đã đo trước 20:11.
+
 Nhánh `claude/pi4-perf-security-1f4895` (commit kiểm thử `fcb421aa`…), Raspberry Pi 4, app chạy từ bản sao
 `~/ppg_perf_test`. Thư mục app chính trên Pi không bị đụng. Đây là kiểm tra kỹ thuật của một bộ mô phỏng nghiên cứu,
 không phải thiết bị y tế. Mức kiểm chứng ghi theo từng dòng: **[host]** laptop dry-run, **[Pi]** chạy thật trên Pi,
@@ -165,3 +170,82 @@ PPG_HW_TEST=1 .venv/bin/python -m pytest tests/test_system_hardware.py -q -s
 ```
 Thống kê RX bên trong GUI đang chạy: probe của `docs/hardware-validation/2026-11-29-pi4-perf/tools/` với
 `PPG_PERF_RXTIME=1`.
+
+## 7. Sau khi cắm lại OPT101 và các sửa giao diện (20:11–21:20)
+
+### 7.1 Hai OPT101 **[Pi+HW]**
+
+App dừng, chạy từ `~/ppg_perf_test`; MAX30102 mode tắt (đã tháo cảm biến MAX30102).
+
+| Phép đo | Kết quả |
+|---|---|
+| LED bật/tắt, 2 s mỗi kênh, ~1,1 kHz (`raw/rx_static_after_plug.json`) | tắt: 4,2 / 4,3 mV (max 23 / 28 mV). IR 1500 mV → **A4 2409 mV**, A0 không đổi (4,3 mV). RED 1500 mV → **A0 1741 mV**, A4 không đổi. Ngày 21/11: 2406 / 1743 mV. Không có xuyên kênh |
+| Phổ (`raw/rx_capture_after_plug.json.gz`, `tools/spectrum.py`) | tối: đỉnh lớn nhất 0,1–0,2 mV, **hết 50 Hz** (trước: 432 / 200 mV ở 49,98 Hz). Classic 75 bpm: đỉnh **1,25 Hz** IR 32 mV / RED 19 mV, hài 2,5 / 3,75 Hz, nhịp thở 0,25 Hz 4,7 mV |
+| `PPG_HW_TEST=1 pytest tests/test_system_hardware.py` (`raw/pytest_hw_after_plug.json`) | **3 passed**, mọi phép kiểm đạt |
+| `scripts/system_check_hw.py`, Classic 300 s headless (`raw/system_check_5min_after_plug.json`) | đạt hết. 99,12–99,32 Hz mỗi kênh, hở dài nhất 56 / 75 ms, 0 lỗi, 0 bão hòa. **Nhịp RX 30/30 cửa sổ, TB 75,06 bpm (đặt 75), sai số TB 0,43 bpm.** Tỉ số R 0,825, CV 0,87 %. Mức DC trôi −2 mV/phút (dải 17 mV trong 5 phút). TX: 0 mẫu bị bỏ |
+| GUI thật, Classic 5 phút, đổi trang mỗi 30 s (probe `PPG_PERF_RXTIME`, `PPG_PERF_DACTIME`; ảnh lúc phút thứ 5: `gui-classic-after-plug.png`) | RX 87–99 Hz mỗi 30 s, hở dài nhất 148 ms, **0 lỗi ADC**; GUI hiện nhịp RX 75 bpm hai kênh, nhịp thở 16. TX: ring đầy sau ~3,5 phút, **mất 1929 mẫu** trong 5 phút (lỗi GIL có sẵn, mục 2.3; bản sửa `41854016` chưa merge) |
+
+Giới hạn cần biết:
+- IR ở DC 1500 mV cho trung vị 2406–2420 mV, đỉnh 2487 mV: sát trần OPT101 (~2,51 V đo ngày 14/11). Nó cũng vượt
+  `OPT101_SATURATION_MV` = 2400, nên khung RX có thể ghi "OPT101 bão hòa" và Cân bằng AC bỏ qua cửa sổ IR đó. Muốn
+  có khoảng dư thì hạ DC IR, ví dụ 1300–1400 mV.
+- SpO₂ RX trên GUI (77 %, R 1,32 khi có Cân bằng AC) dùng hệ số chưa hiệu chuẩn cho đường thu. Cần chạy hiệu chuẩn
+  ở trang Calibration rồi mới đọc được. Đây không phải phép đo SpO₂.
+
+### 7.2 Vì sao "tắt MAX30102 rồi mà không thấy sóng thu"
+
+Log app (20:15–20:16): sau lần khởi động 16:46 không có dòng `MAX30102 mode off` nào; lần Phát 20:16 vẫn ghi
+`MAX30102 output: RED at 1500 writes/s`; `config.json` lưu `max30102_mode: true` lúc 20:15:52. Engine vẫn ở chế độ
+MAX30102 nên RX bị tạm dừng. Hai chỗ trong giao diện làm việc này khó thấy (`gui-max30102-mode-unlabelled.png`):
+- Ô tick trong Cài đặt → MAX30102 chỉ có tác dụng khi bấm thêm nút "Áp dụng chế độ MAX30102". Tick hay bỏ tick mà
+  không bấm nút thì không có gì xảy ra; mở lại Cài đặt, ô tick lại hiện theo engine.
+- Trang Classic vẫn ghi "IR (0x61) và RED (0x60) nhận lệnh ở 200 Hz", còn khung RX ghi "Dữ liệu cũ", không nói là
+  do MAX30102.
+
+### 7.3 Các sửa (nhánh `claude/pi4-perf-security-1f4895`)
+
+| Commit | Thay đổi |
+|---|---|
+| `565c7a1a` | Warm-up sau khởi động (`ui/warmup.py`): lần lượt dàn layout từng trang ẩn bên dưới trang đang hiện, rồi gỡ ra; dựng sẵn cửa sổ Cài đặt (ẩn) cùng các tab. Trang Recordings chỉ dựng lại danh sách file khi file thay đổi |
+| `8c5f336f` | Ô MAX30102 là công tắc: tick = bật, bỏ tick = tắt, có hiệu lực ngay và lưu `config.json`, kèm dòng "ĐANG BẬT / ĐANG TẮT" giải thích. Bỏ nút Áp dụng riêng. Trang Classic ghi rõ chế độ MAX30102 (cả lúc dừng: "bấm Phát sẽ chỉ phát LED RED"). Khung RX ghi "OPT101 tạm dừng trong chế độ MAX30102". Trang Neural chỉ dừng clip của chính nó |
+| `00985657` | Trong warm-up, cửa sổ Cài đặt được map một lần ngoài màn hình (override-redirect, window manager không quản lý, không lấy focus), lướt qua từng tab, rồi ẩn |
+| `4ffcfcdd` | **Cân bằng AC** và **Tiếng bíp** chuyển từ đầu khung RX trang Classic vào Cài đặt, thanh "Kênh thu" (`gui-settings-receiver-bar.png`). Lệnh bíp từ điện thoại vẫn hoạt động |
+| `8dd9bca4` | Bước warm-up chỉ kết thúc khi 150 ms không có `<Configure>`. Cách đếm 2 lượt idle trước đó để sót trang Calibration khi Classic đang chạy |
+
+Lỗi "cấn mode" tìm thấy và đã sửa (trong `8c5f336f`): trang Neural coi mọi clip là của mình. Đang phát bản ghi từ
+Recordings mà ghé trang Neural rồi rời đi, hoặc kéo thanh trượt ở Neural, thì bản ghi bị dừng. Nút Play của Neural
+hiện "Dừng" cho bản ghi đó, và trang Neural đang ẩn vẫn vẽ lại 10 lần/giây. Các chuyển mode khác đúng như thiết kế:
+- Mỗi lần Phát / clip / hiệu chuẩn thay thế đầu ra trước, luôn chỉ một cặp luồng SignalGen/SignalDAC.
+- Rời trang Calibration thì dừng sine hiệu chuẩn.
+- Recordings báo "bị trang khác lấy đầu ra".
+- Bật/tắt MAX30102 trong lúc đang phát có hiệu lực ngay. Hiệu chuẩn không bao giờ chạy kiểu chỉ RED.
+
+### 7.4 Thời gian chuyển trang **[Pi]** (`raw/page_timing.jsonl`)
+
+Probe `PPG_PERF_PAGETIME=1` trong `docs/hardware-validation/2026-11-29-pi4-perf/tools/probe/sitecustomize.py`, bấm
+thanh điều hướng bằng `tools/ui.sh`. "Xong" là khi hai lượt idle không còn sự kiện `<Configure>`.
+
+| | Trước (`d1968ac9`) | Sau (`8dd9bca4`), Classic đang phát |
+|---|---|---|
+| Lần đầu vào Calibration / Recordings / Neural | 2,64 / 1,98 / 2,67 s (154 / 111 / 148 Configure; luồng Tk bận 0,5–0,7 s) | **84 / 247 / 74 ms** (0 / 4 / 0 Configure) |
+| Các lần sau | 43–224 ms | 74–77 ms |
+| Mở Cài đặt lần đầu | **7,25 s** (chặn GUI 1,59 s) | **0,92 s** (chặn 0,13 s); không có Classic: 0,58 s |
+| Mở Cài đặt lần sau | 80 ms | 115 ms |
+
+Cái giá: warm-up chạy nền trong 31–42 s đầu sau khởi động. Trong đó có một lần chặn GUI ~1,5 s, lúc dựng cửa sổ Cài
+đặt (khoảng giây 15–20).
+
+### 7.5 Test
+
+| Ở đâu | Kết quả |
+|---|---|
+| **[host]** `tests/test_ui_modes.py`, `tests/test_page_warmup.py`, `tests/test_system_stability.py` (dry-run, có màn hình) | 22 test mới / mở rộng đều đạt. Kiểm chéo: đưa từng file sửa về bản cũ thì test tương ứng hỏng (Neural 2, RX 1, Cài đặt 2, Classic 1) |
+| **[host]** toàn bộ `tests/` | 1371 passed, **67 failed**, giống hệt con số trước khi sửa. Tất cả là test kernel huấn luyện ML (physigpt, physiomix, psf_gan…), trình cài desktop và user service; không có test UI hay app |
+| **[Pi]** dry-run, màn hình `:0`, 7 file test UI và hệ thống | 50 passed, 3 failed: ba test vẽ đồ thị đã hỏng sẵn trên Pi ở bản gốc (mục 2.1) |
+
+### 7.6 Việc còn lại
+
+1. Nhánh này **chưa được cài vào app chính** trên Pi, mới chạy ở `~/ppg_perf_test`.
+2. Mất mẫu TX khi có GUI (1929 mẫu / 5 phút) vẫn còn, đến khi merge bản sửa GIL `41854016`.
+3. `config.json` của app chính đã được đặt `max30102_mode: false` (bản sao lưu:
+   `~/.cache/ppg-perf/config.json.before-max30102-off-20261129`).

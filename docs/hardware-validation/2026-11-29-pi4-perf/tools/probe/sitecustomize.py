@@ -15,6 +15,9 @@ MAX30102 mode alike); every 30 s the interval statistics and the engine's ring c
 
 PPG_PERF_RXTIME=1: every 30 s, per OPT101 lane, the reads of the last 30 s from the app's own receiver buffers: count,
 rate, gaps over 50 ms, longest gap, and the receiver's error / invalid / saturated counters and status.
+PPG_PERF_PAGETIME=1: time every page switch (CTkApp._show_frame): the call itself, and the time until the window has
+settled (no <Configure> event for two idle passes in a row), with the Configure count; a cProfile of the Tk thread over
+that span is written to ~/.cache/ppg-perf/pages.prof.txt (top 30 by cumulative time per switch).
 """
 import os
 import sys
@@ -27,6 +30,7 @@ if "/main.py" in _CMD and os.environ.get("PPG_PERF_PROBE", "1") != "0":
     import time
     from collections import Counter
 
+    _T_LOAD = time.monotonic()
     DIR = os.path.expanduser("~/.cache/ppg-perf")
     os.makedirs(DIR, exist_ok=True)
     _log = open(os.path.join(DIR, "probe.log"), "a", buffering=1)
@@ -148,6 +152,120 @@ if "/main.py" in _CMD and os.environ.get("PPG_PERF_PROBE", "1") != "0":
                          "errors": rx.error_count(ch), "invalid": rx.invalid_count(ch),
                          "saturated": rx.saturation_count(ch), "status": rx.channel_status(ch)}
         _log.write(json.dumps(out) + "\n")
+
+    PAGETIME = os.environ.get("PPG_PERF_PAGETIME", "0") == "1"
+
+    def _wrap_pages():
+        """PPG_PERF_PAGETIME=1: patch CTkApp._show_frame before the app class is used (runs at import of ui.ctk_app)."""
+        import cProfile
+        import io
+        import pstats
+        from ui import ctk_app
+        original = ctk_app.CTkApp._show_frame
+        prof_out = open(os.path.join(DIR, "pages.prof.txt"), "a", buffering=1)
+        state = {"configures": 0, "bound": False}
+
+        def show(self, name):
+            if not state["bound"]:
+                self.bind_all("<Configure>", lambda _e: state.__setitem__("configures", state["configures"] + 1),
+                              add="+")
+                state["bound"] = True
+            if self.active_frame is self.frames.get(name):
+                return original(self, name)
+            prev = next((k for k, v in self.frames.items() if v is self.active_frame), None)
+            prof = cProfile.Profile()
+            t0 = time.perf_counter()
+            cpu0, pcpu0 = time.thread_time(), time.process_time()
+            c0 = state["configures"]
+            prof.enable()
+            original(self, name)
+            t_call = time.perf_counter() - t0
+            seen = {"c": state["configures"], "quiet": 0, "last": time.perf_counter()}
+
+            def check():
+                now = time.perf_counter()
+                if state["configures"] != seen["c"]:
+                    seen.update(c=state["configures"], quiet=0, last=now)
+                else:
+                    seen["quiet"] += 1
+                if seen["quiet"] < 2 and now - t0 < 10:
+                    self.after(1, lambda: self.after_idle(check))
+                    return
+                prof.disable()
+                settle = seen["last"] - t0
+                _log.write(json.dumps({"t": round(time.time(), 1), "page_switch": f"{prev}->{name}",
+                                       "call_ms": round(t_call * 1e3, 1), "settle_ms": round(settle * 1e3, 1),
+                                       "configures": state["configures"] - c0,
+                                       "tk_cpu_ms": round((time.thread_time() - cpu0) * 1e3, 1),
+                                       "process_cpu_ms": round((time.process_time() - pcpu0) * 1e3, 1),
+                                       "wall_ms": round((time.perf_counter() - t0) * 1e3, 1)}) + "\n")
+                buf = io.StringIO()
+                pstats.Stats(prof, stream=buf).sort_stats("cumulative").print_stats(30)
+                prof_out.write(f"=== {prev}->{name} call {t_call * 1e3:.1f} ms settle {settle * 1e3:.1f} ms\n")
+                prof_out.write(buf.getvalue())
+
+            self.after_idle(check)
+
+        ctk_app.CTkApp._show_frame = show
+        opener = ctk_app.CTkApp.open_signal_setup
+
+        def open_setup(self):
+            t0 = time.perf_counter()
+            cpu0 = time.thread_time()
+            opener(self)
+            t_call = time.perf_counter() - t0
+            seen = {"c": state["configures"], "quiet": 0, "last": time.perf_counter()}
+
+            def check():
+                now = time.perf_counter()
+                if state["configures"] != seen["c"]:
+                    seen.update(c=state["configures"], quiet=0, last=now)
+                else:
+                    seen["quiet"] += 1
+                if seen["quiet"] < 2 and now - t0 < 10:
+                    self.after(1, lambda: self.after_idle(check))
+                    return
+                _log.write(json.dumps({"t": round(time.time(), 1), "open_signal_setup": True,
+                                       "call_ms": round(t_call * 1e3, 1),
+                                       "settle_ms": round((seen["last"] - t0) * 1e3, 1),
+                                       "tk_cpu_ms": round((time.thread_time() - cpu0) * 1e3, 1)}) + "\n")
+            self.after_idle(check)
+
+        ctk_app.CTkApp.open_signal_setup = open_setup
+        warmup = sys.modules.get("ui.warmup")
+        if warmup is not None:
+            step_next = warmup.Warmup._next
+
+            def logged_next(self):
+                left = len(self._steps)
+                step_next(self)
+                _log.write(json.dumps({"t": round(time.time(), 1), "warmup_steps_left": left,
+                                       "since_start_s": round(time.monotonic() - _T_LOAD, 2),
+                                       "done": self.done}) + "\n")
+            warmup.Warmup._next = logged_next
+
+    if PAGETIME:
+        import importlib.abc
+        import importlib.machinery
+
+        class _PageHook(importlib.abc.MetaPathFinder):
+            """Patch ui.ctk_app right after it is imported, before main.py builds the window."""
+            def find_spec(self, fullname, path, target=None):
+                if fullname != "ui.ctk_app":
+                    return None
+                sys.meta_path.remove(self)
+                spec = importlib.machinery.PathFinder.find_spec(fullname, path)
+                loader = spec.loader
+                exec_module = loader.exec_module
+
+                def run(module):
+                    exec_module(module)
+                    sys.modules[fullname] = module
+                    _wrap_pages()
+                loader.exec_module = run
+                return spec
+
+        sys.meta_path.insert(0, _PageHook())
 
     def _main():
         time.sleep(5)
