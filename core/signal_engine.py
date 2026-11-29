@@ -33,6 +33,11 @@ from comm.logger import log
 # two loops do not spin the CPU.
 LOOP_YIELD_S = 0.0005
 GENERATION_MAX_WAIT_S = 0.005
+# DAC thread between ticks when it has nothing finer to serve (the MCP4725 pair, or the writer process of the MAX30102
+# mode, which keeps its own time): sleep to the next DAC deadline, at most this long so that a state change (pause,
+# stop, MAX30102 writer start) is seen within one 200 Hz period. Polling every LOOP_YIELD_S woke the thread ~2000
+# times a second for 200 ticks (9 % of a Pi 4 core in MAX30102 mode); the ticks and samples are the same.
+DAC_MAX_WAIT_S = 0.005
 
 # Signal states
 SIG_STOPPED = 0
@@ -449,8 +454,9 @@ class SignalEngine:
                     continue
 
                 # Two I2C writes already consume much of a 1 ms tick on Pi 4.
-                # A fixed extra 0.5 ms sleep here caused sustained buffer growth.
-                time.sleep(ticker.wait_seconds(time.perf_counter(), LOOP_YIELD_S))
+                # A fixed extra 0.5 ms sleep here caused sustained buffer growth: wait_seconds() sleeps only
+                # what is left of the period, never past the next deadline.
+                time.sleep(ticker.wait_seconds(time.perf_counter(), DAC_MAX_WAIT_S))
         finally:
             self._flicker_stop(writer)
             self.dac_manager.set_values(DAC_IDLE_VALUE, DAC_IDLE_VALUE)
@@ -470,8 +476,10 @@ class SignalEngine:
         if DRY_RUN or not self.dac_manager.is_ready:
             self._flick_ticker = FixedRateTicker(1.0 / MAX30102_WRITE_HZ, time.perf_counter())
             return ThreadFlicker(self.dac_manager, MAX30102_WRITE_HZ, peak, self._flick_ticker)
-        log.info(f"[SignalEngine] MAX30102 output: RED at {MAX30102_WRITE_HZ} writes/s in its own process")
-        return FlickerProcess(I2C_BUS, DAC_ADDR_RED, MAX30102_WRITE_HZ, peak)
+        writer = FlickerProcess(I2C_BUS, DAC_ADDR_RED, MAX30102_WRITE_HZ, peak)
+        log.info(f"[SignalEngine] MAX30102 output: RED at {MAX30102_WRITE_HZ} writes/s in its own process "
+                 f"({'native' if writer.native else 'Python'} writer)")
+        return writer
 
     def _flicker_stop(self, writer):
         """End the MAX30102 output: writer stopped, RED parked, OPT101 reads resumed. Returns None."""
