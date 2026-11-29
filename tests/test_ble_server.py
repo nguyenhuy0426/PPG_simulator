@@ -435,6 +435,46 @@ class FakeBlessServer:
         self.app = type("App", (), {"subscribed_characteristics": []})()
 
 
+class PushServer:
+    """bless stand-in for _push: one characteristic, a subscription list, update_value calls recorded."""
+
+    def __init__(self, subscribed):
+        self.app = SimpleNamespace(subscribed_characteristics=subscribed)
+        self.char = SimpleNamespace(value=None)
+        self.updates = []
+
+    def get_characteristic(self, uuid):
+        return self.char
+
+    def update_value(self, service_uuid, char_uuid):
+        self.updates.append(char_uuid)
+        return True
+
+
+def test_push_stores_every_value_but_notifies_only_a_subscribed_characteristic(real_engine):
+    server = BleServer(real_engine)
+    server._server = fake = PushServer([])
+    asyncio.run(server._push(NOTIFY_UUID, b"1520.43"))
+    assert fake.char.value == bytearray(b"1520.43") and fake.updates == []
+    fake.app.subscribed_characteristics.append(STATUS_UUID)         # another characteristic subscribed
+    asyncio.run(server._push(NOTIFY_UUID, b"1"))
+    assert fake.char.value == bytearray(b"1") and fake.updates == []
+    fake.app.subscribed_characteristics.append(NOTIFY_UUID.upper())  # bless stores the canonical form
+    asyncio.run(server._push(NOTIFY_UUID, b"2"))
+    assert fake.char.value == bytearray(b"2") and fake.updates == [NOTIFY_UUID]
+    fake.app.subscribed_characteristics.remove(NOTIFY_UUID.upper())  # StopNotify
+    asyncio.run(server._push(NOTIFY_UUID, b"3"))
+    assert fake.char.value == bytearray(b"3") and fake.updates == [NOTIFY_UUID]
+
+
+def test_push_notifies_every_time_without_a_subscription_list(real_engine):
+    server = BleServer(real_engine)
+    server._server = fake = PushServer([])
+    fake.app = SimpleNamespace()
+    asyncio.run(server._push(NOTIFY_UUID, b"7"))
+    assert fake.char.value == bytearray(b"7") and fake.updates == [NOTIFY_UUID]
+
+
 def test_connection_state_follows_the_server_lifecycle(real_engine, monkeypatch):
     async def fail_start(self):
         raise RuntimeError("no adapter")

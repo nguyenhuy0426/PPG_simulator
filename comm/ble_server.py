@@ -43,6 +43,7 @@ import json
 import os
 import threading
 import time
+from uuid import UUID
 
 from comm.ble_remote import (
     STREAM_BACKLOG, STREAM_RATE_HZ, STREAM_UUID, UI_ROTATE_INTERVAL_S, UI_SEND_INTERVAL_S, UI_UUID, fit_part,
@@ -57,6 +58,11 @@ WRITE_UUID = "12345678-1234-5678-1234-56789abcdef1"
 NOTIFY_UUID = "12345678-1234-5678-1234-56789abcdef2"
 STATUS_UUID = "12345678-1234-5678-1234-56789abcdef3"
 ADVERTISED_NAME = "MedicalSimulatorRPi"
+
+
+def _uuid_key(uuid):
+    """Canonical lower-case form, as bless stores the UUIDs a central subscribed to."""
+    return str(UUID(str(uuid)))
 
 # Rates (Hz) — overridable for weak adapters: PPG_BLE_WAVEFORM_RATE / PPG_BLE_STATUS_RATE
 WAVEFORM_RATE_HZ = max(1.0, float(os.environ.get("PPG_BLE_WAVEFORM_RATE", "50")))
@@ -763,11 +769,22 @@ class BleServer:
                 return
 
     async def _push(self, char_uuid, payload):
-        """Set characteristic value and notify subscribers (callers handle errors)."""
+        """Set characteristic value and notify subscribers (callers handle errors).
+
+        The value is always stored, so a read or a later subscription sees the latest one. The notification itself
+        (bless update_value(), a D-Bus PropertiesChanged signal to bluetoothd) is sent only while a central has
+        subscribed to this characteristic: bless sends it on every call otherwise, and with no phone connected the
+        waveform, status, stream and UI loops cost the app ~8 % of a Pi 4 core plus dbus-daemon and bluetoothd
+        time for nothing (docs/hardware-validation/2026-11-29-pi4-perf). A bless without the subscription list
+        notifies on every push as before.
+        """
         char = self._server.get_characteristic(char_uuid)
         if char is None:
             return
         char.value = bytearray(payload)
+        subscribed = getattr(getattr(self._server, "app", None), "subscribed_characteristics", None)
+        if subscribed is not None and _uuid_key(char_uuid) not in {_uuid_key(u) for u in subscribed}:
+            return
         result = self._server.update_value(SERVICE_UUID, char_uuid)
         if asyncio.iscoroutine(result):  # bless <0.3 shipped this as a coroutine
             await result
