@@ -249,3 +249,24 @@ Cái giá: warm-up chạy nền trong 31–42 s đầu sau khởi động. Trong
 2. Mất mẫu TX khi có GUI (1929 mẫu / 5 phút) vẫn còn, đến khi merge bản sửa GIL `41854016`.
 3. `config.json` của app chính đã được đặt `max30102_mode: false` (bản sao lưu:
    `~/.cache/ppg-perf/config.json.before-max30102-off-20261129`).
+
+## 8. Kết nối với app điện thoại (21:31–21:46) **[Pi+HW+phone]**
+
+App chính trên Pi (thư mục chính, code cũ, do người dùng mở lúc 21:28). Điện thoại Galaxy S9 (SM-G960F), app
+`com.medical.simulator.debug`, điều khiển qua adb. Đọc logcat (`RpiBleManager`, `BluetoothGatt`) và `/tmp/ppg_simulator.log`
+trên Pi; đồng hồ điện thoại, laptop và Pi khớp trong cùng giây.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Kết nối BLE | MTU 517; notify waveform và status bật trong 0,2 s sau khi kết nối |
+| Lệnh điện thoại → Pi | Phát, HR 75→78 (3 lần), HR 78→75, Dừng: Pi áp dụng cả 8 lệnh, mỗi lệnh trong ≤ 1 s sau lần chạm (log Pi có độ phân giải 1 s; `adb input` tự nó mất 0,3–0,7 s) |
+| 10 phút liên tục, đang phát | Pi luôn thấy 1 thiết bị kết nối (`bluetoothctl devices Connected`, mỗi 30 s), 0 dòng ERROR/WARNING mới trên Pi, 0 cảnh báo BLE trên điện thoại. Sóng TX và RX trên điện thoại liền mạch, nhịp RX 77–78 bpm khi đặt 78 |
+| Cắt link từ Pi (`bluetoothctl disconnect`) | Điện thoại nhận `GATT CONN TERMINATE PEER USER` sau 2,5 s, báo "Chưa kết nối" và **không tự nối lại** (sau 20 s vẫn 0 kết nối). Pi vẫn phát bình thường |
+| Nối lại bằng tay | Qua Internet (MQTT, "Kết nối với pi4-lab1"): sóng chạy lại sau ~3 s. Qua Bluetooth ("Bluetooth (ở gần)"): GATT kết nối sau 9,4 s, notify bật sau 10,5 s |
+
+Nhận xét (mã nguồn `MedicalSimulator`):
+- App điện thoại chỉ tự nối lại **lúc khởi động** (`MainActivity.autoConnect()`). `RpiBleManager.connectToDevice` dùng
+  `.retry(5, 300)` và `useAutoConnect(false)`, nên một lần rớt link giữa chừng (ra ngoài tầm, Pi khởi động lại app)
+  để điện thoại ở trạng thái ngắt cho tới khi người dùng chạm nối lại.
+- Khi đã ngắt, dòng đầu các khung TX/RX trên điện thoại vẫn giữ số cũ (nhịp RX, SpO₂ RX), dù vùng vẽ ghi "Chưa kết nối".
+- "Mất mẫu" ở chân màn hình (tới 9xxx) là bộ đếm TX của Pi chạy code cũ có GUI (lỗi GIL, mục 2.3), không phải lỗi BLE.
