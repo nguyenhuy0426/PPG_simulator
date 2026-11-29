@@ -1,10 +1,9 @@
 """CPU-only APFT-GAN sequence inference for the experimental app mode."""
-import hashlib
 import json
 import math
 from pathlib import Path
 
-from core.neural_preview import Preview
+from core.neural_preview import Preview, file_sha256
 
 
 class RangeMiss(ValueError):
@@ -31,7 +30,7 @@ class APFTSequenceGenerator:
                 'apft_gan', 'large', True, 40, 1200, 16):
             raise ValueError('Unsupported APFT bundle contract')
         path = bundle / 'generator.pt'
-        if hashlib.sha256(path.read_bytes()).hexdigest() != m['sha256']:
+        if file_sha256(path) != m['sha256']:
             raise ValueError('APFT generator checksum mismatch')
         # Same weights and samples as build(torch.load(...)), faster on the Pi 4 (core/apft_fast.py): no random init
         # of the 100 M parameters before they are overwritten (10.2 -> 6.6 s), and the flow head's (h, t) terms

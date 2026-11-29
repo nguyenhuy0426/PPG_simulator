@@ -87,3 +87,11 @@ def test_wrong_model_checksum_is_rejected(backend, tmp_path):
     (tmp_path / manifest["models"]["cwgan_generator"]["file"]).write_bytes(b"broken model")
     with pytest.raises(ValueError, match="checksum"):
         NeuralPreview(tmp_path)
+
+
+def test_file_sha256_matches_hashing_the_whole_file(tmp_path):
+    import hashlib
+    from core.neural_preview import file_sha256
+    path = tmp_path / "blob.bin"
+    path.write_bytes(bytes(range(256)) * 5000 + b"tail")       # > one file_digest chunk
+    assert file_sha256(path) == hashlib.sha256(path.read_bytes()).hexdigest()

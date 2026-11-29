@@ -13,6 +13,15 @@ GAUSSIAN_PROFILES = ("Balanced", "No notch", "With notch")
 GAUSSIAN_PROFILE_FILE = Path(__file__).resolve().parents[1] / "assets/gaussian/profiles.json"
 
 
+def file_sha256(path):
+    """SHA-256 hex digest of a file read in chunks (hashlib.file_digest).
+
+    Path.read_bytes() made a bytes object of the whole file only to hash it: 383 MB for the APFT checkpoint on every
+    Generate, on top of the worker's memory. Same digest."""
+    with open(path, "rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
 @dataclass
 class Preview:
     name: str
@@ -105,7 +114,7 @@ class NeuralPreview:
             entry = self.manifest["models"][name]
             path = bundle / entry["file"]
             try:
-                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                digest = file_sha256(path)
             except FileNotFoundError as exc:
                 raise RuntimeError("Neural models missing. Run scripts/prepare_neural_preview.py first.") from exc
             if digest != entry["sha256"]:
@@ -196,7 +205,7 @@ class LSMSequenceGenerator:
         self.manifest = json.loads((bundle / 'manifest.json').read_text())
         entry = self.manifest['models']['lsm_generator']
         path = bundle / entry['file']
-        if hashlib.sha256(path.read_bytes()).hexdigest() != entry['sha256']:
+        if file_sha256(path) != entry['sha256']:
             raise ValueError('LSM generator checksum mismatch')
         self.sha256 = entry['sha256']
         self.model = torch.jit.load(str(path), map_location='cpu').eval()
