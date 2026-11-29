@@ -16,10 +16,14 @@ from ui.responsive import profile_for_screen
 from ui.i18n import LANGUAGES, normalise_language, text
 from ui.nav_rail import NavRail
 from ui.remote import RemoteBridge
+from ui.warmup import Warmup
 
 
 class CTkApp(ctk.CTk):
-    def __init__(self, language="en", theme=T.LIGHT, ble_server=None):
+    # After start-up, the hidden pages and the Settings window are laid out once, out of sight (ui/warmup.py).
+    WARMUP_DELAY_MS = 500
+
+    def __init__(self, language="en", theme=T.LIGHT, ble_server=None, warmup=True):
         self.ble_server = ble_server
         self.theme = T.normalise_theme(theme)
         T.install(self.theme)
@@ -95,6 +99,7 @@ class CTkApp(ctk.CTk):
         self.signal_setup_window = None
         self.signal_setup_panel = None
         self.signal_setup_visible = False
+        self._signal_setup_placed = False
         # ── Footer: output health and build ──
         footer = ctk.CTkFrame(self, corner_radius=0, fg_color=T.PANEL)
         footer.grid(row=2, column=1, sticky="ew")
@@ -125,6 +130,41 @@ class CTkApp(ctk.CTk):
         # window managers and Xvfb.
         self.after_idle(self._maximize_to_work_area)
         self._after_id = self.after(50, self.update_gui)
+        self.warmup = None
+        if warmup:
+            self.warmup = Warmup(self, self._warmup_steps())
+            self.warmup.start(self.WARMUP_DELAY_MS)
+
+    def _warmup_steps(self):
+        """Wait for the start-up layout, then each page in rail order, the Settings window and its other tabs."""
+        idle = (lambda: None, lambda: None)
+        steps = [idle] + [self._warm_page(key) for key, _text, _icon in self.nav_keys]
+        steps.append((self._warm_signal_setup, lambda: None))
+        steps += [(self._warm_signal_setup_tab, lambda: None)] * 3
+        return steps
+
+    def _warm_page(self, name):
+        frame = self.frames[name]
+
+        def begin():
+            if frame is not self.active_frame:
+                frame.grid(row=0, column=0, sticky="nsew", padx=self.layout.outer_pad, pady=self.layout.outer_pady)
+                frame.lower()                    # under the page on show (and under page_host's own canvas)
+
+        def end():
+            if frame is not self.active_frame:   # the user may have opened it meanwhile
+                frame.grid_forget()
+        return begin, end
+
+    def _warm_signal_setup(self):
+        window = self.signal_setup_window
+        if window is None or not window.winfo_exists():
+            self._build_signal_setup_window()
+
+    def _warm_signal_setup_tab(self):
+        panel = self.signal_setup_panel
+        if panel is not None and panel.winfo_exists() and panel._unbuilt:
+            panel._build_tab(next(iter(panel._unbuilt)))
 
     def _queue_tk_gc(self, _event=None):
         """Collect destroyed widgets on the Tk thread, never on an output worker.
@@ -163,6 +203,7 @@ class CTkApp(ctk.CTk):
         self.active_frame = self.frames[name]
         self.active_frame.grid(row=0, column=0, sticky="nsew",
                                padx=self.layout.outer_pad, pady=self.layout.outer_pady)
+        self.active_frame.tkraise()     # above a page the warm-up may still have under it
         self.rail.select(name)
         self.rail.lift()
         if hasattr(self.active_frame, "on_show"):
@@ -183,30 +224,39 @@ class CTkApp(ctk.CTk):
     def open_signal_setup(self):
         """Open the former Signal Setup page as a non-modal floating editor.
 
-        The window is built once and then only hidden and shown again: building
-        its three tabs of CustomTkinter widgets is the slowest UI operation
-        (about 0.25 s on the x86 laptop even without the layout flushes).
-        Showing it reloads every field from the engine, as a new window did.
+        The window is built once (normally by the start-up warm-up, withdrawn) and then only hidden and shown
+        again: building and first mapping its tabs of CustomTkinter widgets is the slowest UI operation (7.3 s on
+        the Pi 4 when it happened on the first open). Showing it reloads every field from the engine.
         """
         window = self.signal_setup_window
-        if window is not None and window.winfo_exists():
-            if not self.signal_setup_visible:
-                self.signal_setup_panel.on_show()
-                self.signal_setup_panel.status.configure(text=self.signal_setup_panel.idle_status, text_color=T.MUTED)
-                self.signal_setup_visible = True
-                self.signal_setup_bubble.set_active(True)
-            window.deiconify()
-            window.lift()
-            window.focus_set()
-            return
+        if window is None or not window.winfo_exists():
+            window = self._build_signal_setup_window()
+        if not self.signal_setup_visible:
+            if not self._signal_setup_placed:          # centred the first time; later where the user left it
+                width, height = self.layout.setup_popup_size
+                if self.winfo_width() <= 1:
+                    self.update_idletasks()            # opened before the main window was ever laid out
+                x = self.winfo_rootx() + max(0, (self.winfo_width() - width) // 2)
+                y = self.winfo_rooty() + max(0, (self.winfo_height() - height) // 2)
+                window.geometry(f"{width}x{height}+{x}+{y}")
+                self._signal_setup_placed = True
+            self.signal_setup_panel.on_show()
+            self.signal_setup_panel.status.configure(text=self.signal_setup_panel.idle_status, text_color=T.MUTED)
+            self.signal_setup_visible = True
+            self.signal_setup_bubble.set_active(True)
+        window.deiconify()
+        window.lift()
+        window.focus_set()
+        window.after_idle(window.lift)
 
+    def _build_signal_setup_window(self):
+        """The Settings window, withdrawn: open_signal_setup() places and shows it (the warm-up builds it early)."""
         width, height = self.layout.setup_popup_size
-        self.update_idletasks()
-        x = self.winfo_rootx() + max(0, (self.winfo_width() - width) // 2)
-        y = self.winfo_rooty() + max(0, (self.winfo_height() - height) // 2)
         window = ctk.CTkToplevel(self)
+        window.withdraw()
+        self._signal_setup_placed = False
         window.title(text(self.language, "settings"))
-        window.geometry(f"{width}x{height}+{x}+{y}")
+        window.geometry(f"{width}x{height}")
         window.minsize(min(620, width), min(380, height))
         window.configure(fg_color=T.BG)
         window.grid_columnconfigure(0, weight=1)
@@ -239,11 +289,9 @@ class CTkApp(ctk.CTk):
         self._ble_shown = None
         self._paint_ble()
         self.signal_setup_window = window
-        panel = self._build_signal_setup_panel()
-        self.signal_setup_visible = True
-        self.signal_setup_bubble.set_active(True)
-        panel.on_show()
-        window.after_idle(window.lift)
+        self._build_signal_setup_panel()
+        self.signal_setup_visible = False
+        return window
 
     def _build_signal_setup_panel(self):
         panel = AdvancedFrame(self.signal_setup_window, language=self.language, fg_color="transparent")
@@ -453,6 +501,8 @@ class CTkApp(ctk.CTk):
             return
         log.info("[CTkApp] Closing window")
         self._closing = True
+        if getattr(self, "warmup", None) is not None:
+            self.warmup.cancel()
         if hasattr(self, "_after_id"):
             self.after_cancel(self._after_id)
         if hasattr(self, "engine"):

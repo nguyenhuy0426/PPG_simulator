@@ -37,7 +37,7 @@ class TestClassicPage(unittest.TestCase):
     def setUpClass(cls):
         from ui.ctk_app import CTkApp
         CTkApp._maximize_to_work_area = lambda self: None
-        cls.app = CTkApp(language="vi")
+        cls.app = CTkApp(language="vi", warmup=False)
         cls.app._save_language = lambda: None
         cls.app.withdraw()
         cls.page = cls.app.frames["Pathology"]
@@ -201,7 +201,7 @@ class TestRailAndTheme(unittest.TestCase):
         from ui import theme as T
         from ui.ctk_app import CTkApp
         CTkApp._maximize_to_work_area = lambda self: None
-        app = CTkApp(language="en")
+        app = CTkApp(language="en", warmup=False)
         app._save_language = lambda: None
         saved = []
         app._save_ui_setting = lambda key, value: saved.append((key, value))
@@ -238,7 +238,7 @@ class TestTouchPanelPages(unittest.TestCase):
         with mock.patch.object(CTkApp, "winfo_screenwidth", lambda self: 1024), \
                 mock.patch.object(CTkApp, "winfo_screenheight", lambda self: 600), \
                 mock.patch.object(CTkApp, "_maximize_to_work_area", lambda self: None):
-            app = CTkApp(language="vi")
+            app = CTkApp(language="vi", warmup=False)
         app._save_language = lambda: None
         try:
             self.assertTrue(app.layout.compact)

@@ -35,7 +35,7 @@ class TestSettingsLanguage(unittest.TestCase):
     def setUpClass(cls):
         from ui.ctk_app import CTkApp
         CTkApp._maximize_to_work_area = lambda self: None
-        cls.app = CTkApp(language="vi")
+        cls.app = CTkApp(language="vi", warmup=False)
         cls.app._save_language = lambda: None
         cls.app._save_ui_setting = lambda key, value: None
         cls.app.update()

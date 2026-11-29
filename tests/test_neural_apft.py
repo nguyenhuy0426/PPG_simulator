@@ -73,7 +73,7 @@ class NeuralPageApftTest(unittest.TestCase):
         from ui.frames import neural_frame
         cls.neural_frame = neural_frame
         CTkApp._maximize_to_work_area = lambda self: None
-        cls.app = CTkApp(language="vi")
+        cls.app = CTkApp(language="vi", warmup=False)
         cls.app._save_language = lambda: None
         cls.app.withdraw()
         cls.page = cls.app.frames["Neural"]

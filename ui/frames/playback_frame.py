@@ -114,6 +114,7 @@ class PlaybackFrame(ctk.CTkFrame):
         self.sessions_title = T.label(head, "", u(14), True, anchor="w")
         self.files = ctk.CTkScrollableFrame(self.drawer, width=u(176), fg_color="transparent")
         self._file_buttons = {}
+        self._listing = None            # (name, upload mark) of the buttons on show; None = rebuild
         self.sessions_open = None
         self.set_sessions_open(True)
 
@@ -166,6 +167,7 @@ class PlaybackFrame(ctk.CTkFrame):
         if self.status.cget("text_color") != T.ERROR:
             self.status.configure(text=t["scope"], text_color=T.MUTED)
         self.rx_panel.set_language(self.language)
+        self._listing = None            # the empty-list note is in the page language
         if not self.current_name:
             self.title_label.configure(text=t["select"])
         for key, name in self.metric_names.items():
@@ -209,10 +211,17 @@ class PlaybackFrame(ctk.CTkFrame):
         u = T.ui
         if not self.current_name:
             self.set_sessions_open(True)
-        for child in self.files.winfo_children(): child.destroy()
-        self._file_buttons = {}
         files = sorted(self.dataset_dir.glob("*.csv"), reverse=True)   # newest first
         files = [p for p in files if p.name != "temp_recording.csv"]
+        listing = tuple((p.name, SYNC_MARKS.get(sync_state(p.name), "")) for p in files)
+        if listing == self._listing:
+            # Same files and upload marks: keep the buttons. Destroying and rebuilding them made every
+            # visit of this page cost ~0.2 s on the Pi 4.
+            self._highlight()
+            return
+        self._listing = listing
+        for child in self.files.winfo_children(): child.destroy()
+        self._file_buttons = {}
         if not files:
             T.label(self.files, COPY[self.language]["empty"], u(12), text_color=T.MUTED,
                     wraplength=u(170), justify="left").pack(anchor="w", padx=u(6), pady=u(12))
