@@ -12,6 +12,9 @@ size grew the most since the first snapshot go to probe.log. Slows allocation: l
 
 PPG_PERF_DACTIME=1: time stamp each DAC tick (a sample taken from the ring by SignalEngine._pop_dac_sample, Classic and
 MAX30102 mode alike); every 30 s the interval statistics and the engine's ring counters go to probe.log.
+
+PPG_PERF_RXTIME=1: every 30 s, per OPT101 lane, the reads of the last 30 s from the app's own receiver buffers: count,
+rate, gaps over 50 ms, longest gap, and the receiver's error / invalid / saturated counters and status.
 """
 import os
 import sys
@@ -127,6 +130,25 @@ if "/main.py" in _CMD and os.environ.get("PPG_PERF_PROBE", "1") != "0":
                                "p99_ms": round(d[int(n * .99)] * 1e3, 4), "max_ms": round(d[-1] * 1e3, 3),
                                "over_2p": sum(1 for x in d if x > 2 * mean), "stats": st}) + "\n")
 
+    RXTIME = os.environ.get("PPG_PERF_RXTIME", "0") == "1"
+
+    def _rx_report():
+        m = sys.modules.get("hw.opt101_rx")
+        rx = m.OPT101Receiver._instance if m else None
+        if rx is None:
+            return
+        now = time.monotonic()
+        out = {"t": round(time.time(), 1), "rx_running": rx.is_running}
+        for name, ch in (("IR", 4), ("RED", 0)):
+            ts = [s.timestamp for s in rx.get_samples_since(ch, now - 30.0)]
+            gaps = [b - a for a, b in zip(ts, ts[1:])]
+            out[name] = {"n": len(ts), "rate_hz": round((len(ts) - 1) / (ts[-1] - ts[0]), 2) if len(ts) > 2 else None,
+                         "gaps_over_50ms": sum(1 for g in gaps if g > 0.05),
+                         "max_gap_ms": round(max(gaps) * 1000, 1) if gaps else None,
+                         "errors": rx.error_count(ch), "invalid": rx.invalid_count(ch),
+                         "saturated": rx.saturation_count(ch), "status": rx.channel_status(ch)}
+        _log.write(json.dumps(out) + "\n")
+
     def _main():
         time.sleep(5)
         dac_engine = _wrap_dac_ticks() if DACTIME else None
@@ -153,6 +175,8 @@ if "/main.py" in _CMD and os.environ.get("PPG_PERF_PROBE", "1") != "0":
                 _dump_stacks()
             if dac_engine is not None:
                 _dac_report(dac_engine)
+            if RXTIME:
+                _rx_report()
             if base is not None and time.monotonic() - last_trace >= TRACE_S:
                 last_trace = time.monotonic()
                 snap = tracemalloc.take_snapshot()
