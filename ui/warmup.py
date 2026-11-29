@@ -8,12 +8,15 @@ background, one step at a time after the previous one has settled, so the user's
 visit does.
 
 A step is a pair of callables: begin() starts the work (a page is gridded under the page on show), end() undoes what
-must not stay (that page is removed from the grid again). The step has settled when two idle passes in a row see no
-<Configure> event anywhere in the application; MAX_STEP_S bounds a step whose layout never settles.
+must not stay (that page is removed from the grid again). The step has settled when no <Configure> event has come
+anywhere in the application for SETTLE_QUIET_S of wall time; MAX_STEP_S bounds a step whose layout never settles.
+Counting idle passes instead was not enough on the Pi: with the output running, two passes could go by before the
+first Configure of the new layout was delivered, and the page was removed again before it had been laid out.
 """
 import time
 
-SETTLE_QUIET_PASSES = 2     # idle passes in a row without a <Configure> event
+SETTLE_QUIET_S = 0.15       # no <Configure> event for this long (wall time) = settled
+POLL_MS = 15
 STEP_GAP_MS = 150           # breathing room for user input between two steps
 MAX_STEP_S = 10.0
 
@@ -60,20 +63,20 @@ class Warmup:
             return
         self._step = self._steps.pop(0)
         self._step[0]()
-        self._watch(time.monotonic(), self._configures, 0)
+        now, seen = time.monotonic(), self._configures      # captured now, not when the timer fires
+        self._job = self.root.after(POLL_MS, lambda: self._idle(now, seen, now))
 
-    def _watch(self, started, seen, quiet):
+    def _watch(self, started, seen, changed):
         if self._cancelled:
             return
+        now = time.monotonic()
         if self._configures != seen:
-            seen, quiet = self._configures, 0
-        else:
-            quiet += 1
-        if quiet < SETTLE_QUIET_PASSES and time.monotonic() - started < MAX_STEP_S:
-            self._job = self.root.after(1, lambda: self._idle(started, seen, quiet))
+            seen, changed = self._configures, now
+        if now - changed < SETTLE_QUIET_S and now - started < MAX_STEP_S:
+            self._job = self.root.after(POLL_MS, lambda: self._idle(started, seen, changed))
             return
         self._finish_step()
         self._job = self.root.after(STEP_GAP_MS, self._next)
 
-    def _idle(self, started, seen, quiet):
-        self._job = self.root.after_idle(lambda: self._watch(started, seen, quiet))
+    def _idle(self, started, seen, changed):
+        self._job = self.root.after_idle(lambda: self._watch(started, seen, changed))

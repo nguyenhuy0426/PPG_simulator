@@ -58,7 +58,7 @@ LIVE_LOCK_KEYS = ("lock_ac", "lock_dc")
 COPY = {
     "en": dict(
         tab_amplitude="Amplitude & shape", tab_respiration="Respiration", tab_noise="Noise & calibration",
-        idle="Changes apply only when you press Apply.", applied="Applied. Settings will be saved on exit.",
+        idle="Number fields apply when you press Apply; switches and tick boxes act at once.", applied="Applied. Settings will be saved on exit.",
         toast="✓ Parameters set: {what}",
         auto="Auto", ac_red_hint="Auto = derive from SpO₂", offset="Output DC offset",
         offset_hint="0–2000 mV; DC + offset ≤ 3000", gain="AC gain", gain_hint="0.1–5.0 ×",
@@ -112,7 +112,7 @@ COPY = {
         waveforms={}, noises={}),
     "vi": dict(
         tab_amplitude="Biên độ & hình dạng", tab_respiration="Hô hấp", tab_noise="Nhiễu & hiệu chuẩn",
-        idle="Thay đổi chỉ có hiệu lực khi bấm Áp dụng.", applied="Đã áp dụng. Thiết lập sẽ được lưu khi thoát.",
+        idle="Các ô số có hiệu lực khi bấm Áp dụng; công tắc và ô tick có hiệu lực ngay.", applied="Đã áp dụng. Thiết lập sẽ được lưu khi thoát.",
         toast="✓ Đã thiết lập thông số: {what}",
         auto="Tự động", ac_red_hint="Tự động = suy ra từ SpO₂", offset="Độ lệch DC đầu ra",
         offset_hint="0–2000 mV; DC + độ lệch ≤ 3000", gain="Hệ số khuếch đại AC", gain_hint="0,1–5,0 ×",
