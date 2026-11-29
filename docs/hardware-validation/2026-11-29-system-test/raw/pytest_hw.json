@@ -1,0 +1,668 @@
+{
+ "started": "2026-11-29 16:09:57",
+ "limits": {
+  "min_rate_hz": 90.0,
+  "max_gap_s": 0.25,
+  "max_saturated_fraction": 0.02,
+  "min_swing_mv": 4.8,
+  "min_hr_ok_fraction": 0.8,
+  "hr_tolerance": 0.05
+ },
+ "window_s": 10.0,
+ "windows": [
+  {
+   "t0": 75375.642,
+   "lanes": {
+    "IR": {
+     "n": 1000,
+     "rate_hz": 100.0,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 10.2,
+     "saturated": 0,
+     "dc_mv": 258.08,
+     "sd_mv": 452.957,
+     "p2p_mv": 1548.29,
+     "swing_mv": 236.94
+    },
+    "RED": {
+     "n": 1000,
+     "rate_hz": 100.0,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 10.5,
+     "saturated": 0,
+     "dc_mv": 123.8,
+     "sd_mv": 220.628,
+     "p2p_mv": 825.81,
+     "swing_mv": 183.82
+    }
+   },
+   "phase": "dark"
+  },
+  {
+   "t0": 75387.724,
+   "lanes": {
+    "IR": {
+     "n": 1000,
+     "rate_hz": 100.0,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 10.7,
+     "saturated": 0,
+     "dc_mv": 212.38,
+     "sd_mv": 434.64,
+     "p2p_mv": 1546.69,
+     "swing_mv": 26.87,
+     "hr": null,
+     "hr_reason": "unclear"
+    },
+    "RED": {
+     "n": 1000,
+     "rate_hz": 100.0,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 11.2,
+     "saturated": 0,
+     "dc_mv": 59.12,
+     "sd_mv": 75.555,
+     "p2p_mv": 594.32,
+     "swing_mv": 27.46,
+     "hr": null,
+     "hr_reason": "unclear"
+    }
+   },
+   "spo2": {
+    "reason": "mismatch",
+    "ratio": null,
+    "spo2": null
+   },
+   "phase": "classic"
+  },
+  {
+   "t0": 75397.724,
+   "lanes": {
+    "IR": {
+     "n": 995,
+     "rate_hz": 99.57,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 39.9,
+     "saturated": 0,
+     "dc_mv": 328.69,
+     "sd_mv": 500.47,
+     "p2p_mv": 1530.67,
+     "swing_mv": 262.03,
+     "hr": null,
+     "hr_reason": "unclear"
+    },
+    "RED": {
+     "n": 996,
+     "rate_hz": 99.57,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 33.1,
+     "saturated": 0,
+     "dc_mv": 148.25,
+     "sd_mv": 245.019,
+     "p2p_mv": 833.82,
+     "swing_mv": 162.69,
+     "hr": null,
+     "hr_reason": "unclear"
+    }
+   },
+   "spo2": {
+    "reason": "mismatch",
+    "ratio": null,
+    "spo2": null
+   },
+   "phase": "classic"
+  },
+  {
+   "t0": 75407.724,
+   "lanes": {
+    "IR": {
+     "n": 993,
+     "rate_hz": 99.32,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 44.5,
+     "saturated": 0,
+     "dc_mv": 258.82,
+     "sd_mv": 435.167,
+     "p2p_mv": 1529.06,
+     "swing_mv": 335.65,
+     "hr": null,
+     "hr_reason": "unclear"
+    },
+    "RED": {
+     "n": 993,
+     "rate_hz": 99.32,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 45.2,
+     "saturated": 0,
+     "dc_mv": 140.26,
+     "sd_mv": 239.02,
+     "p2p_mv": 826.61,
+     "swing_mv": 219.84,
+     "hr": null,
+     "hr_reason": "unclear"
+    }
+   },
+   "spo2": {
+    "reason": "mismatch",
+    "ratio": null,
+    "spo2": null
+   },
+   "phase": "classic"
+  },
+  {
+   "t0": 75417.724,
+   "lanes": {
+    "IR": {
+     "n": 996,
+     "rate_hz": 99.51,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 33.3,
+     "saturated": 0,
+     "dc_mv": 306.49,
+     "sd_mv": 488.235,
+     "p2p_mv": 1533.87,
+     "swing_mv": 301.99,
+     "hr": null,
+     "hr_reason": "unclear"
+    },
+    "RED": {
+     "n": 995,
+     "rate_hz": 99.51,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 38.5,
+     "saturated": 0,
+     "dc_mv": 151.38,
+     "sd_mv": 250.051,
+     "p2p_mv": 809.79,
+     "swing_mv": 248.57,
+     "hr": null,
+     "hr_reason": "unclear"
+    }
+   },
+   "spo2": {
+    "reason": "mismatch",
+    "ratio": null,
+    "spo2": null
+   },
+   "phase": "classic"
+  },
+  {
+   "t0": 75427.724,
+   "lanes": {
+    "IR": {
+     "n": 994,
+     "rate_hz": 99.48,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 30.0,
+     "saturated": 0,
+     "dc_mv": 212.95,
+     "sd_mv": 389.132,
+     "p2p_mv": 1538.68,
+     "swing_mv": 84.79,
+     "hr": null,
+     "hr_reason": "unclear"
+    },
+    "RED": {
+     "n": 995,
+     "rate_hz": 99.49,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 45.1,
+     "saturated": 0,
+     "dc_mv": 127.35,
+     "sd_mv": 218.081,
+     "p2p_mv": 820.2,
+     "swing_mv": 188.55,
+     "hr": null,
+     "hr_reason": "unclear"
+    }
+   },
+   "spo2": {
+    "reason": "mismatch",
+    "ratio": null,
+    "spo2": null
+   },
+   "phase": "classic"
+  },
+  {
+   "t0": 75437.724,
+   "lanes": {
+    "IR": {
+     "n": 996,
+     "rate_hz": 99.57,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 38.1,
+     "saturated": 0,
+     "dc_mv": 217.33,
+     "sd_mv": 408.28,
+     "p2p_mv": 1527.46,
+     "swing_mv": 79.38,
+     "hr": null,
+     "hr_reason": "unclear"
+    },
+    "RED": {
+     "n": 996,
+     "rate_hz": 99.57,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 32.8,
+     "saturated": 0,
+     "dc_mv": 117.49,
+     "sd_mv": 206.393,
+     "p2p_mv": 803.38,
+     "swing_mv": 63.91,
+     "hr": null,
+     "hr_reason": "unclear"
+    }
+   },
+   "spo2": {
+    "reason": "mismatch",
+    "ratio": null,
+    "spo2": null
+   },
+   "phase": "classic"
+  },
+  {
+   "t0": 75460.397,
+   "lanes": {
+    "IR": {
+     "n": 1000,
+     "rate_hz": 100.0,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 10.4,
+     "saturated": 0,
+     "dc_mv": 276.91,
+     "sd_mv": 460.523,
+     "p2p_mv": 1546.69,
+     "swing_mv": 27.07,
+     "hr": null,
+     "hr_reason": "unclear"
+    },
+    "RED": {
+     "n": 1000,
+     "rate_hz": 100.0,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 10.5,
+     "saturated": 0,
+     "dc_mv": 160.03,
+     "sd_mv": 252.431,
+     "p2p_mv": 804.98,
+     "swing_mv": 37.68,
+     "hr": null,
+     "hr_reason": "unclear"
+    }
+   },
+   "spo2": {
+    "reason": "mismatch",
+    "ratio": null,
+    "spo2": null
+   },
+   "phase": "after"
+  },
+  {
+   "t0": 75470.397,
+   "lanes": {
+    "IR": {
+     "n": 994,
+     "rate_hz": 99.35,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 37.9,
+     "saturated": 0,
+     "dc_mv": 217.54,
+     "sd_mv": 397.433,
+     "p2p_mv": 1544.28,
+     "swing_mv": 167.83,
+     "hr": null,
+     "hr_reason": "unclear"
+    },
+    "RED": {
+     "n": 994,
+     "rate_hz": 99.34,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 48.6,
+     "saturated": 0,
+     "dc_mv": 105.58,
+     "sd_mv": 193.001,
+     "p2p_mv": 812.99,
+     "swing_mv": 124.38,
+     "hr": null,
+     "hr_reason": "unclear"
+    }
+   },
+   "spo2": {
+    "reason": "mismatch",
+    "ratio": null,
+    "spo2": null
+   },
+   "phase": "after"
+  }
+ ],
+ "phases_s": {
+  "dark": 10,
+  "classic": 60,
+  "max30102": 10,
+  "after": 20
+ },
+ "set": {
+  "heart_rate": 75.0,
+  "spo2": 99.0,
+  "resp_rate": 16.0,
+  "noise_level": 0.0,
+  "condition": 0,
+  "dc_ir_mv": 1500.0,
+  "dc_red_mv": 1500.0,
+  "ac_ir_mv": 45.0,
+  "ac_red_mv": 45.0
+ },
+ "spo2_coefficients": {
+  "a": 110.0,
+  "b": 25.0,
+  "state": "none"
+ },
+ "tx": {
+  "classic_stats": {
+   "record_dropped": 0,
+   "clipped_samples": 0,
+   "overruns": 0,
+   "underruns": 0,
+   "dropped_samples": 0,
+   "samples_generated": 12428,
+   "buffer_fill": 69,
+   "max30102_writes": 0,
+   "max30102_clipped": 0
+  },
+  "dac_errors_ir": 0,
+  "dac_errors_red": 0
+ },
+ "max30102": {
+  "rx_paused": true,
+  "rx_resumed": true,
+  "writes": 14997
+ },
+ "rx_counters_end": {
+  "IR": {
+   "errors": 0,
+   "invalid": 0,
+   "saturated": 0,
+   "status": "ok"
+  },
+  "RED": {
+   "errors": 0,
+   "invalid": 0,
+   "saturated": 0,
+   "status": "ok"
+  }
+ },
+ "summary": {
+  "dark_IR": {
+   "windows": 1,
+   "rate_hz_min": 100.0,
+   "rate_hz_mean": 100.0,
+   "gaps_over_50ms": 0,
+   "max_gap_ms": 10.2,
+   "saturated": 0,
+   "dc_mv_mean": 258.08,
+   "dc_mv_range": 0.0,
+   "sd_mv_mean": 452.957,
+   "swing_mv_mean": 236.94,
+   "swing_cv": 0.0
+  },
+  "dark_RED": {
+   "windows": 1,
+   "rate_hz_min": 100.0,
+   "rate_hz_mean": 100.0,
+   "gaps_over_50ms": 0,
+   "max_gap_ms": 10.5,
+   "saturated": 0,
+   "dc_mv_mean": 123.8,
+   "dc_mv_range": 0.0,
+   "sd_mv_mean": 220.628,
+   "swing_mv_mean": 183.82,
+   "swing_cv": 0.0
+  },
+  "classic_IR": {
+   "windows": 6,
+   "rate_hz_min": 99.32,
+   "rate_hz_mean": 99.58,
+   "gaps_over_50ms": 0,
+   "max_gap_ms": 44.5,
+   "saturated": 0,
+   "dc_mv_mean": 256.11,
+   "dc_mv_range": 116.31,
+   "sd_mv_mean": 442.654,
+   "swing_mv_mean": 181.78,
+   "swing_cv": 0.6679,
+   "dc_slope_mv_per_min": -47.109,
+   "hr_ok_fraction": 0.0,
+   "hr_mean": null,
+   "hr_mae": null,
+   "hr_reasons": {
+    "unclear": 6
+   }
+  },
+  "classic_RED": {
+   "windows": 6,
+   "rate_hz_min": 99.32,
+   "rate_hz_mean": 99.58,
+   "gaps_over_50ms": 0,
+   "max_gap_ms": 45.2,
+   "saturated": 0,
+   "dc_mv_mean": 123.97,
+   "dc_mv_range": 92.26,
+   "sd_mv_mean": 205.686,
+   "swing_mv_mean": 151.84,
+   "swing_cv": 0.5286,
+   "dc_slope_mv_per_min": 41.189,
+   "hr_ok_fraction": 0.0,
+   "hr_mean": null,
+   "hr_mae": null,
+   "hr_reasons": {
+    "unclear": 6
+   }
+  },
+  "after_IR": {
+   "windows": 2,
+   "rate_hz_min": 99.35,
+   "rate_hz_mean": 99.67,
+   "gaps_over_50ms": 0,
+   "max_gap_ms": 37.9,
+   "saturated": 0,
+   "dc_mv_mean": 247.23,
+   "dc_mv_range": 59.37,
+   "sd_mv_mean": 428.978,
+   "swing_mv_mean": 97.45,
+   "swing_cv": 0.7222,
+   "hr_ok_fraction": 0.0,
+   "hr_mean": null,
+   "hr_mae": null,
+   "hr_reasons": {
+    "unclear": 2
+   }
+  },
+  "after_RED": {
+   "windows": 2,
+   "rate_hz_min": 99.34,
+   "rate_hz_mean": 99.67,
+   "gaps_over_50ms": 0,
+   "max_gap_ms": 48.6,
+   "saturated": 0,
+   "dc_mv_mean": 132.81,
+   "dc_mv_range": 54.45,
+   "sd_mv_mean": 222.716,
+   "swing_mv_mean": 81.03,
+   "swing_cv": 0.535,
+   "hr_ok_fraction": 0.0,
+   "hr_mean": null,
+   "hr_mae": null,
+   "hr_reasons": {
+    "unclear": 2
+   }
+  }
+ },
+ "checks": [
+  {
+   "name": "IR: no ADC read errors",
+   "passed": true,
+   "value": 0,
+   "limit": 0
+  },
+  {
+   "name": "IR: no invalid ADC values",
+   "passed": true,
+   "value": 0,
+   "limit": 0
+  },
+  {
+   "name": "IR/classic: read rate",
+   "passed": true,
+   "value": 99.32,
+   "limit": 90.0
+  },
+  {
+   "name": "IR/classic: longest gap",
+   "passed": true,
+   "value": 44.5,
+   "limit": 250.0
+  },
+  {
+   "name": "IR/classic: saturated reads",
+   "passed": true,
+   "value": 0.0,
+   "limit": 0.02
+  },
+  {
+   "name": "IR/classic: pulse present",
+   "passed": true,
+   "value": 181.78,
+   "limit": 4.8
+  },
+  {
+   "name": "IR/classic: RX rate within 5% of the set HR",
+   "passed": false,
+   "value": 0.0,
+   "limit": 0.8
+  },
+  {
+   "name": "IR/after: read rate",
+   "passed": true,
+   "value": 99.35,
+   "limit": 90.0
+  },
+  {
+   "name": "IR/after: longest gap",
+   "passed": true,
+   "value": 37.9,
+   "limit": 250.0
+  },
+  {
+   "name": "IR/after: saturated reads",
+   "passed": true,
+   "value": 0.0,
+   "limit": 0.02
+  },
+  {
+   "name": "IR/after: pulse present",
+   "passed": true,
+   "value": 97.45,
+   "limit": 4.8
+  },
+  {
+   "name": "RED: no ADC read errors",
+   "passed": true,
+   "value": 0,
+   "limit": 0
+  },
+  {
+   "name": "RED: no invalid ADC values",
+   "passed": true,
+   "value": 0,
+   "limit": 0
+  },
+  {
+   "name": "RED/classic: read rate",
+   "passed": true,
+   "value": 99.32,
+   "limit": 90.0
+  },
+  {
+   "name": "RED/classic: longest gap",
+   "passed": true,
+   "value": 45.2,
+   "limit": 250.0
+  },
+  {
+   "name": "RED/classic: saturated reads",
+   "passed": true,
+   "value": 0.0,
+   "limit": 0.02
+  },
+  {
+   "name": "RED/classic: pulse present",
+   "passed": true,
+   "value": 151.84,
+   "limit": 4.8
+  },
+  {
+   "name": "RED/classic: RX rate within 5% of the set HR",
+   "passed": false,
+   "value": 0.0,
+   "limit": 0.8
+  },
+  {
+   "name": "RED/after: read rate",
+   "passed": true,
+   "value": 99.34,
+   "limit": 90.0
+  },
+  {
+   "name": "RED/after: longest gap",
+   "passed": true,
+   "value": 48.6,
+   "limit": 250.0
+  },
+  {
+   "name": "RED/after: saturated reads",
+   "passed": true,
+   "value": 0.0,
+   "limit": 0.02
+  },
+  {
+   "name": "RED/after: pulse present",
+   "passed": true,
+   "value": 81.03,
+   "limit": 4.8
+  },
+  {
+   "name": "TX: no DAC write errors",
+   "passed": true,
+   "value": [
+    0,
+    0
+   ],
+   "limit": 0
+  },
+  {
+   "name": "TX: no samples dropped from the ring (classic)",
+   "passed": true,
+   "value": 0,
+   "limit": 0
+  },
+  {
+   "name": "MAX30102: RX paused while the writer ran",
+   "passed": true,
+   "value": true,
+   "limit": true
+  },
+  {
+   "name": "MAX30102: writer wrote",
+   "passed": true,
+   "value": 14997,
+   "limit": ">0"
+  },
+  {
+   "name": "MAX30102: RX resumed after",
+   "passed": true,
+   "value": true,
+   "limit": true
+  }
+ ],
+ "passed": false
+}

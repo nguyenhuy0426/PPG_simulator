@@ -1,0 +1,717 @@
+{
+ "started": "2026-11-29 16:22:34",
+ "limits": {
+  "min_rate_hz": 90.0,
+  "max_gap_s": 0.25,
+  "max_saturated_fraction": 0.02,
+  "min_swing_mv": 4.8,
+  "min_dc_rise_mv": 100.0,
+  "min_hr_ok_fraction": 0.8,
+  "hr_tolerance": 0.05
+ },
+ "window_s": 10.0,
+ "windows": [
+  {
+   "t0": 76132.627,
+   "lanes": {
+    "IR": {
+     "n": 1000,
+     "rate_hz": 100.0,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 10.9,
+     "saturated": 0,
+     "dc_mv": 289.53,
+     "median_mv": 38.05,
+     "sd_mv": 475.929,
+     "p2p_mv": 1517.85,
+     "swing_mv": 697.97
+    },
+    "RED": {
+     "n": 1000,
+     "rate_hz": 100.0,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 11.0,
+     "saturated": 0,
+     "dc_mv": 127.85,
+     "median_mv": 0.0,
+     "sd_mv": 224.022,
+     "p2p_mv": 800.18,
+     "swing_mv": 445.41
+    }
+   },
+   "phase": "dark"
+  },
+  {
+   "t0": 76144.708,
+   "lanes": {
+    "IR": {
+     "n": 1000,
+     "rate_hz": 100.0,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 10.3,
+     "saturated": 0,
+     "dc_mv": 291.27,
+     "median_mv": 39.25,
+     "sd_mv": 480.542,
+     "p2p_mv": 1514.65,
+     "swing_mv": 270.25,
+     "hr": null,
+     "hr_reason": "unclear"
+    },
+    "RED": {
+     "n": 1000,
+     "rate_hz": 100.0,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 10.3,
+     "saturated": 0,
+     "dc_mv": 121.09,
+     "median_mv": 0.0,
+     "sd_mv": 213.577,
+     "p2p_mv": 797.77,
+     "swing_mv": 127.89,
+     "hr": null,
+     "hr_reason": "unclear"
+    }
+   },
+   "spo2": {
+    "reason": "mismatch",
+    "ratio": null,
+    "spo2": null
+   },
+   "phase": "classic"
+  },
+  {
+   "t0": 76154.708,
+   "lanes": {
+    "IR": {
+     "n": 994,
+     "rate_hz": 99.38,
+     "gaps_over_50ms": 1,
+     "max_gap_ms": 51.1,
+     "saturated": 0,
+     "dc_mv": 279.59,
+     "median_mv": 37.25,
+     "sd_mv": 462.304,
+     "p2p_mv": 1521.86,
+     "swing_mv": 173.71,
+     "hr": null,
+     "hr_reason": "unclear"
+    },
+    "RED": {
+     "n": 994,
+     "rate_hz": 99.38,
+     "gaps_over_50ms": 1,
+     "max_gap_ms": 67.1,
+     "saturated": 0,
+     "dc_mv": 160.5,
+     "median_mv": 0.0,
+     "sd_mv": 259.639,
+     "p2p_mv": 799.37,
+     "swing_mv": 175.46,
+     "hr": null,
+     "hr_reason": "unclear"
+    }
+   },
+   "spo2": {
+    "reason": "mismatch",
+    "ratio": null,
+    "spo2": null
+   },
+   "phase": "classic"
+  },
+  {
+   "t0": 76164.708,
+   "lanes": {
+    "IR": {
+     "n": 994,
+     "rate_hz": 99.38,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 43.3,
+     "saturated": 0,
+     "dc_mv": 299.78,
+     "median_mv": 37.65,
+     "sd_mv": 507.18,
+     "p2p_mv": 1534.67,
+     "swing_mv": 75.56,
+     "hr": null,
+     "hr_reason": "unclear"
+    },
+    "RED": {
+     "n": 994,
+     "rate_hz": 99.38,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 33.9,
+     "saturated": 0,
+     "dc_mv": 84.02,
+     "median_mv": 0.0,
+     "sd_mv": 149.629,
+     "p2p_mv": 747.31,
+     "swing_mv": 36.57,
+     "hr": null,
+     "hr_reason": "unclear"
+    }
+   },
+   "spo2": {
+    "reason": "mismatch",
+    "ratio": null,
+    "spo2": null
+   },
+   "phase": "classic"
+  },
+  {
+   "t0": 76174.708,
+   "lanes": {
+    "IR": {
+     "n": 995,
+     "rate_hz": 99.55,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 33.5,
+     "saturated": 0,
+     "dc_mv": 52.67,
+     "median_mv": 0.0,
+     "sd_mv": 102.68,
+     "p2p_mv": 1503.43,
+     "swing_mv": 5.88,
+     "hr": null,
+     "hr_reason": "unclear"
+    },
+    "RED": {
+     "n": 995,
+     "rate_hz": 99.55,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 38.5,
+     "saturated": 0,
+     "dc_mv": 78.91,
+     "median_mv": 74.49,
+     "sd_mv": 84.365,
+     "p2p_mv": 735.3,
+     "swing_mv": 10.48,
+     "hr": null,
+     "hr_reason": "unclear"
+    }
+   },
+   "spo2": {
+    "reason": "mismatch",
+    "ratio": null,
+    "spo2": null
+   },
+   "phase": "classic"
+  },
+  {
+   "t0": 76184.708,
+   "lanes": {
+    "IR": {
+     "n": 994,
+     "rate_hz": 99.4,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 39.3,
+     "saturated": 0,
+     "dc_mv": 109.18,
+     "median_mv": 124.95,
+     "sd_mv": 115.115,
+     "p2p_mv": 720.88,
+     "swing_mv": 36.71,
+     "hr": null,
+     "hr_reason": "unclear"
+    },
+    "RED": {
+     "n": 994,
+     "rate_hz": 99.4,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 35.9,
+     "saturated": 0,
+     "dc_mv": 79.39,
+     "median_mv": 0.0,
+     "sd_mv": 139.486,
+     "p2p_mv": 680.03,
+     "swing_mv": 81.48,
+     "hr": null,
+     "hr_reason": "unclear"
+    }
+   },
+   "spo2": {
+    "reason": "mismatch",
+    "ratio": null,
+    "spo2": null
+   },
+   "phase": "classic"
+  },
+  {
+   "t0": 76194.708,
+   "lanes": {
+    "IR": {
+     "n": 993,
+     "rate_hz": 99.3,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 48.7,
+     "saturated": 0,
+     "dc_mv": 90.68,
+     "median_mv": 0.0,
+     "sd_mv": 101.117,
+     "p2p_mv": 412.5,
+     "swing_mv": 80.25,
+     "hr": null,
+     "hr_reason": "unclear"
+    },
+    "RED": {
+     "n": 993,
+     "rate_hz": 99.3,
+     "gaps_over_50ms": 1,
+     "max_gap_ms": 51.0,
+     "saturated": 0,
+     "dc_mv": 398.87,
+     "median_mv": 0.0,
+     "sd_mv": 411.955,
+     "p2p_mv": 1249.52,
+     "swing_mv": 183.44,
+     "hr": null,
+     "hr_reason": "unclear"
+    }
+   },
+   "spo2": {
+    "reason": "weak",
+    "ratio": null,
+    "spo2": null
+   },
+   "phase": "classic"
+  },
+  {
+   "t0": 76217.391,
+   "lanes": {
+    "IR": {
+     "n": 1000,
+     "rate_hz": 100.0,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 10.2,
+     "saturated": 0,
+     "dc_mv": 456.19,
+     "median_mv": 30.44,
+     "sd_mv": 685.634,
+     "p2p_mv": 2230.72,
+     "swing_mv": 69.18,
+     "hr": null,
+     "hr_reason": "unclear"
+    },
+    "RED": {
+     "n": 1000,
+     "rate_hz": 100.0,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 10.3,
+     "saturated": 0,
+     "dc_mv": 155.6,
+     "median_mv": 19.22,
+     "sd_mv": 288.122,
+     "p2p_mv": 1152.61,
+     "swing_mv": 21.87,
+     "hr": null,
+     "hr_reason": "unclear"
+    }
+   },
+   "spo2": {
+    "reason": "mismatch",
+    "ratio": null,
+    "spo2": null
+   },
+   "phase": "after"
+  },
+  {
+   "t0": 76227.391,
+   "lanes": {
+    "IR": {
+     "n": 994,
+     "rate_hz": 99.38,
+     "gaps_over_50ms": 0,
+     "max_gap_ms": 43.0,
+     "saturated": 0,
+     "dc_mv": 502.02,
+     "median_mv": 24.83,
+     "sd_mv": 794.942,
+     "p2p_mv": 2532.69,
+     "swing_mv": 285.87,
+     "hr": null,
+     "hr_reason": "unclear"
+    },
+    "RED": {
+     "n": 994,
+     "rate_hz": 99.38,
+     "gaps_over_50ms": 1,
+     "max_gap_ms": 57.0,
+     "saturated": 0,
+     "dc_mv": 231.4,
+     "median_mv": 24.43,
+     "sd_mv": 373.674,
+     "p2p_mv": 1265.54,
+     "swing_mv": 207.44,
+     "hr": null,
+     "hr_reason": "unclear"
+    }
+   },
+   "spo2": {
+    "reason": "mismatch",
+    "ratio": null,
+    "spo2": null
+   },
+   "phase": "after"
+  }
+ ],
+ "phases_s": {
+  "dark": 10,
+  "classic": 60,
+  "max30102": 10,
+  "after": 20
+ },
+ "set": {
+  "heart_rate": 75.0,
+  "spo2": 99.0,
+  "resp_rate": 16.0,
+  "noise_level": 0.0,
+  "condition": 0,
+  "dc_ir_mv": 1500.0,
+  "dc_red_mv": 1500.0,
+  "ac_ir_mv": 45.0,
+  "ac_red_mv": 45.0
+ },
+ "spo2_coefficients": {
+  "a": 110.0,
+  "b": 25.0,
+  "state": "none"
+ },
+ "tx": {
+  "classic_stats": {
+   "record_dropped": 0,
+   "clipped_samples": 0,
+   "overruns": 0,
+   "underruns": 0,
+   "dropped_samples": 0,
+   "samples_generated": 12430,
+   "buffer_fill": 67,
+   "max30102_writes": 0,
+   "max30102_clipped": 0
+  },
+  "dac_errors_ir": 0,
+  "dac_errors_red": 0
+ },
+ "max30102": {
+  "rx_paused": true,
+  "rx_resumed": true,
+  "writes": 14995
+ },
+ "rx_counters_end": {
+  "IR": {
+   "errors": 0,
+   "invalid": 0,
+   "saturated": 0,
+   "status": "ok"
+  },
+  "RED": {
+   "errors": 0,
+   "invalid": 0,
+   "saturated": 0,
+   "status": "ok"
+  }
+ },
+ "summary": {
+  "dark_IR": {
+   "windows": 1,
+   "rate_hz_min": 100.0,
+   "rate_hz_mean": 100.0,
+   "gaps_over_50ms": 0,
+   "max_gap_ms": 10.9,
+   "saturated": 0,
+   "dc_mv_mean": 289.53,
+   "median_mv": 38.05,
+   "dc_mv_range": 0.0,
+   "sd_mv_mean": 475.929,
+   "swing_mv_mean": 697.97,
+   "swing_cv": 0.0
+  },
+  "dark_RED": {
+   "windows": 1,
+   "rate_hz_min": 100.0,
+   "rate_hz_mean": 100.0,
+   "gaps_over_50ms": 0,
+   "max_gap_ms": 11.0,
+   "saturated": 0,
+   "dc_mv_mean": 127.85,
+   "median_mv": 0.0,
+   "dc_mv_range": 0.0,
+   "sd_mv_mean": 224.022,
+   "swing_mv_mean": 445.41,
+   "swing_cv": 0.0
+  },
+  "classic_IR": {
+   "windows": 6,
+   "rate_hz_min": 99.3,
+   "rate_hz_mean": 99.5,
+   "gaps_over_50ms": 1,
+   "max_gap_ms": 51.1,
+   "saturated": 0,
+   "dc_mv_mean": 187.19,
+   "median_mv": 37.45,
+   "dc_mv_range": 247.11,
+   "sd_mv_mean": 294.823,
+   "swing_mv_mean": 107.06,
+   "swing_cv": 0.8352,
+   "dc_slope_mv_per_min": -301.935,
+   "hr_ok_fraction": 0.0,
+   "hr_mean": null,
+   "hr_mae": null,
+   "hr_reasons": {
+    "unclear": 6
+   }
+  },
+  "classic_RED": {
+   "windows": 6,
+   "rate_hz_min": 99.3,
+   "rate_hz_mean": 99.5,
+   "gaps_over_50ms": 2,
+   "max_gap_ms": 67.1,
+   "saturated": 0,
+   "dc_mv_mean": 153.8,
+   "median_mv": 0.0,
+   "dc_mv_range": 319.96,
+   "sd_mv_mean": 209.775,
+   "swing_mv_mean": 102.55,
+   "swing_cv": 0.6391,
+   "dc_slope_mv_per_min": 195.507,
+   "hr_ok_fraction": 0.0,
+   "hr_mean": null,
+   "hr_mae": null,
+   "hr_reasons": {
+    "unclear": 6
+   }
+  },
+  "after_IR": {
+   "windows": 2,
+   "rate_hz_min": 99.38,
+   "rate_hz_mean": 99.69,
+   "gaps_over_50ms": 0,
+   "max_gap_ms": 43.0,
+   "saturated": 0,
+   "dc_mv_mean": 479.11,
+   "median_mv": 27.63,
+   "dc_mv_range": 45.83,
+   "sd_mv_mean": 740.288,
+   "swing_mv_mean": 177.53,
+   "swing_cv": 0.6103,
+   "hr_ok_fraction": 0.0,
+   "hr_mean": null,
+   "hr_mae": null,
+   "hr_reasons": {
+    "unclear": 2
+   }
+  },
+  "after_RED": {
+   "windows": 2,
+   "rate_hz_min": 99.38,
+   "rate_hz_mean": 99.69,
+   "gaps_over_50ms": 1,
+   "max_gap_ms": 57.0,
+   "saturated": 0,
+   "dc_mv_mean": 193.5,
+   "median_mv": 21.82,
+   "dc_mv_range": 75.8,
+   "sd_mv_mean": 330.898,
+   "swing_mv_mean": 114.66,
+   "swing_cv": 0.8093,
+   "hr_ok_fraction": 0.0,
+   "hr_mean": null,
+   "hr_mae": null,
+   "hr_reasons": {
+    "unclear": 2
+   }
+  }
+ },
+ "checks": [
+  {
+   "name": "IR: no ADC read errors",
+   "passed": true,
+   "value": 0,
+   "limit": 0
+  },
+  {
+   "name": "IR: no invalid ADC values",
+   "passed": true,
+   "value": 0,
+   "limit": 0
+  },
+  {
+   "name": "IR/classic: read rate",
+   "passed": true,
+   "value": 99.3,
+   "limit": 90.0
+  },
+  {
+   "name": "IR/classic: longest gap",
+   "passed": true,
+   "value": 51.1,
+   "limit": 250.0
+  },
+  {
+   "name": "IR/classic: saturated reads",
+   "passed": true,
+   "value": 0.0,
+   "limit": 0.02
+  },
+  {
+   "name": "IR/classic: swing above the rate estimator's floor",
+   "passed": true,
+   "value": 107.06,
+   "limit": 4.8
+  },
+  {
+   "name": "IR/classic: OPT101 level rises with the LED on (median vs dark)",
+   "passed": false,
+   "value": -0.6,
+   "limit": 100.0
+  },
+  {
+   "name": "IR/classic: RX rate within 5% of the set HR",
+   "passed": false,
+   "value": 0.0,
+   "limit": 0.8
+  },
+  {
+   "name": "IR/after: read rate",
+   "passed": true,
+   "value": 99.38,
+   "limit": 90.0
+  },
+  {
+   "name": "IR/after: longest gap",
+   "passed": true,
+   "value": 43.0,
+   "limit": 250.0
+  },
+  {
+   "name": "IR/after: saturated reads",
+   "passed": true,
+   "value": 0.0,
+   "limit": 0.02
+  },
+  {
+   "name": "IR/after: swing above the rate estimator's floor",
+   "passed": true,
+   "value": 177.53,
+   "limit": 4.8
+  },
+  {
+   "name": "IR/after: OPT101 level rises with the LED on (median vs dark)",
+   "passed": false,
+   "value": -10.42,
+   "limit": 100.0
+  },
+  {
+   "name": "RED: no ADC read errors",
+   "passed": true,
+   "value": 0,
+   "limit": 0
+  },
+  {
+   "name": "RED: no invalid ADC values",
+   "passed": true,
+   "value": 0,
+   "limit": 0
+  },
+  {
+   "name": "RED/classic: read rate",
+   "passed": true,
+   "value": 99.3,
+   "limit": 90.0
+  },
+  {
+   "name": "RED/classic: longest gap",
+   "passed": true,
+   "value": 67.1,
+   "limit": 250.0
+  },
+  {
+   "name": "RED/classic: saturated reads",
+   "passed": true,
+   "value": 0.0,
+   "limit": 0.02
+  },
+  {
+   "name": "RED/classic: swing above the rate estimator's floor",
+   "passed": true,
+   "value": 102.55,
+   "limit": 4.8
+  },
+  {
+   "name": "RED/classic: OPT101 level rises with the LED on (median vs dark)",
+   "passed": false,
+   "value": 0.0,
+   "limit": 100.0
+  },
+  {
+   "name": "RED/classic: RX rate within 5% of the set HR",
+   "passed": false,
+   "value": 0.0,
+   "limit": 0.8
+  },
+  {
+   "name": "RED/after: read rate",
+   "passed": true,
+   "value": 99.38,
+   "limit": 90.0
+  },
+  {
+   "name": "RED/after: longest gap",
+   "passed": true,
+   "value": 57.0,
+   "limit": 250.0
+  },
+  {
+   "name": "RED/after: saturated reads",
+   "passed": true,
+   "value": 0.0,
+   "limit": 0.02
+  },
+  {
+   "name": "RED/after: swing above the rate estimator's floor",
+   "passed": true,
+   "value": 114.66,
+   "limit": 4.8
+  },
+  {
+   "name": "RED/after: OPT101 level rises with the LED on (median vs dark)",
+   "passed": false,
+   "value": 21.82,
+   "limit": 100.0
+  },
+  {
+   "name": "TX: no DAC write errors",
+   "passed": true,
+   "value": [
+    0,
+    0
+   ],
+   "limit": 0
+  },
+  {
+   "name": "TX: no samples dropped from the ring (classic)",
+   "passed": true,
+   "value": 0,
+   "limit": 0
+  },
+  {
+   "name": "MAX30102: RX paused while the writer ran",
+   "passed": true,
+   "value": true,
+   "limit": true
+  },
+  {
+   "name": "MAX30102: writer wrote",
+   "passed": true,
+   "value": 14995,
+   "limit": ">0"
+  },
+  {
+   "name": "MAX30102: RX resumed after",
+   "passed": true,
+   "value": true,
+   "limit": true
+  }
+ ],
+ "passed": false
+}

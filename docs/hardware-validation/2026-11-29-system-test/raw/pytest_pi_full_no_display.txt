@@ -1,0 +1,11 @@
+# same, but over ssh without a usable DISPLAY: Tk tests cannot open a window
+_______ SettingsTouchTest.test_failed_apply_shows_the_error_and_no_toast _______
+self = <test_settings_touch.SettingsTouchTest testMethod=test_failed_apply_shows_the_error_and_no_toast>
+        assert "1 failed, 1 passed" in control.stdout, control.stdout
+>       assert "2 passed" in isolated.stdout, isolated.stdout
+E         1 failed, 1 passed in 0.38s
+E       assert '2 passed' in 'F.                                                                       [100%]\n=================================== ...=====\nFAILED test_a_ui.py::test_leaves_tk_variables_in_a_cycle - _tkinter.TclError:...\n1 failed, 1 passed in 0.38s\n'
+E        +  where 'F.                                                                       [100%]\n=================================== ...=====\nFAILED test_a_ui.py::test_leaves_tk_variables_in_a_cycle - _tkinter.TclError:...\n1 failed, 1 passed in 0.38s\n' = CompletedProcess(args=['/home/huy/ppg_perf_test/.venv/bin/python', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', 'te...D test_a_ui.py::test_leaves_tk_variables_in_a_cycle - _tkinter.TclError:...\n1 failed, 1 passed in 0.38s\n', stderr='').stdout
+FAILED tests/test_settings_touch.py::SettingsTouchTest::test_failed_apply_shows_the_error_and_no_toast
+30 failed, 986 passed, 8 skipped, 38 errors, 324 subtests passed in 278.29s (0:04:38)
+exit=1

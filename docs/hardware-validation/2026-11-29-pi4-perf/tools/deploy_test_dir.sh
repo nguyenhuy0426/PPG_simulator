@@ -14,4 +14,6 @@ rsync -a "$HERE/" "$HOST:ppg-perf-tools/"
 # side links from the main app directory instead).
 PATHS=(main.py config.py config_store.py calibration.py instance_lock.py pytest.ini requirements.txt requirements core comm
        hw models ui led_driver assets tests scripts/park_dacs.py scripts/system_check_hw.py)
+# FULL=1: everything but docs/ (216 MB) and the checkpoint, for running the whole test suite on the Pi.
+if [ "${FULL:-0}" = 1 ]; then PATHS=(. ':!docs'); fi
 git archive --format=tar "$REF" -- "${PATHS[@]}" ':!assets/apft/generator.pt' | ssh "$HOST" "bash ppg-perf-tools/deploy_remote.sh '$DIR' '${SET_CONFIG:-{\}}'"

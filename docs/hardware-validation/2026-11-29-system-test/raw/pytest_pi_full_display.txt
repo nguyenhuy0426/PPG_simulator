@@ -1,0 +1,9 @@
+# Pi 4, ~/ppg_perf_test (branch, FULL=1 deploy without docs/), app stopped, DISPLAY=:0 of the desktop session:
+# PPG_DRY_RUN=1 PYTHONNOUSERSITE=1 .venv/bin/python -m pytest -q -rf --continue-on-collection-errors (ML research suites ignored as on the laptop)
+bgerror failed to handle background error.
+FAILED tests/test_classic_ui.py::LaneViewRedrawTest::test_new_data_redraws - ...
+FAILED tests/test_ui_performance.py::IncrementalRenderTest::test_a_layout_change_rebuilds
+FAILED tests/test_ui_performance.py::IncrementalRenderTest::test_scrolling_samples_match_a_full_draw_and_keep_the_items
+FAILED tests/test_user_service.py::TestParkDacs::test_missing_dacs_are_not_an_error
+4 failed, 1037 passed, 8 skipped, 13 errors, 324 subtests passed in 406.65s (0:06:46)
+exit=1
