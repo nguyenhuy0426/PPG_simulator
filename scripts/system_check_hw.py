@@ -37,6 +37,7 @@ LIMITS = {
     "max_gap_s": 0.25,               # the RR estimator's tolerance (ui/rx_monitor.RR_MAX_GAP_S)
     "max_saturated_fraction": 0.02,  # core.rx_heart_rate.MAX_SATURATED
     "min_swing_mv": 4.8,             # core.rx_heart_rate.MIN_SWING_CODES (6 codes) in mV
+    "min_dc_rise_mv": 100.0,         # median OPT101 level, LEDs at the config DC vs dark (2026-11-21 rig: +1700-2400 mV)
     "min_hr_ok_fraction": 0.8,       # windows whose RX rate estimate exists and is within the tolerance
     "hr_tolerance": 0.05,            # of the set HR
 }
@@ -59,7 +60,7 @@ def lane_window(samples, set_hr):
     out = {"n": len(samples), "rate_hz": round((len(samples) - 1) / span, 2) if span > 0 else None,
            "gaps_over_50ms": sum(1 for g in gaps if g > GAP_S), "max_gap_ms": round(max(gaps) * 1000, 1),
            "saturated": sum(1 for s in samples if s.saturated),
-           "dc_mv": round(st.mean(mv), 2), "sd_mv": round(st.pstdev(mv), 3),
+           "dc_mv": round(st.mean(mv), 2), "median_mv": round(st.median(mv), 2), "sd_mv": round(st.pstdev(mv), 3),
            "p2p_mv": round(max(mv) - min(mv), 2)}
     if span >= 2 * DETREND_S:
         x = band_pass(_resample(t, [float(s.raw) for s in samples], GRID_HZ), GRID_HZ)
@@ -140,6 +141,7 @@ def summarise(result):
                  "gaps_over_50ms": sum(w["gaps_over_50ms"] for w in ws), "max_gap_ms": max(w["max_gap_ms"] for w in ws),
                  "saturated": sum(w["saturated"] for w in ws),
                  "dc_mv_mean": round(st.mean(w["dc_mv"] for w in ws), 2),
+                 "median_mv": round(st.median(w["median_mv"] for w in ws), 2),
                  "dc_mv_range": round(max(w["dc_mv"] for w in ws) - min(w["dc_mv"] for w in ws), 2),
                  "sd_mv_mean": round(st.mean(w["sd_mv"] for w in ws), 3)}
             swings = [w["swing_mv"] for w in ws if "swing_mv" in w]
@@ -182,8 +184,15 @@ def summarise(result):
             frac = s["saturated"] / n if n else 1.0
             check(f"{lane}/{phase}: saturated reads", frac <= LIMITS["max_saturated_fraction"], round(frac, 4),
                   LIMITS["max_saturated_fraction"])
-            check(f"{lane}/{phase}: pulse present", s.get("swing_mv_mean", 0) >= LIMITS["min_swing_mv"],
-                  s.get("swing_mv_mean"), LIMITS["min_swing_mv"])
+            # Swing alone does not prove a pulse (50 Hz pickup aliased by the 100 Hz reads also swings); the LED
+            # response and the rate estimate below do.
+            check(f"{lane}/{phase}: swing above the rate estimator's floor",
+                  s.get("swing_mv_mean", 0) >= LIMITS["min_swing_mv"], s.get("swing_mv_mean"), LIMITS["min_swing_mv"])
+            dark = summary.get(f"dark_{lane}")
+            if dark and dark.get("windows"):
+                rise = round(s["median_mv"] - dark["median_mv"], 2)
+                check(f"{lane}/{phase}: OPT101 level rises with the LED on (median vs dark)",
+                      rise >= LIMITS["min_dc_rise_mv"], rise, LIMITS["min_dc_rise_mv"])
             if phase == "classic":
                 check(f"{lane}/classic: RX rate within {LIMITS['hr_tolerance']:.0%} of the set HR",
                       s["hr_ok_fraction"] >= LIMITS["min_hr_ok_fraction"], s["hr_ok_fraction"],
