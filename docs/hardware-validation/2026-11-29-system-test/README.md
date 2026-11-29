@@ -270,3 +270,21 @@ Nhận xét (mã nguồn `MedicalSimulator`):
   để điện thoại ở trạng thái ngắt cho tới khi người dùng chạm nối lại.
 - Khi đã ngắt, dòng đầu các khung TX/RX trên điện thoại vẫn giữ số cũ (nhịp RX, SpO₂ RX), dù vùng vẽ ghi "Chưa kết nối".
 - "Mất mẫu" ở chân màn hình (tới 9xxx) là bộ đếm TX của Pi chạy code cũ có GUI (lỗi GIL, mục 2.3), không phải lỗi BLE.
+
+### 8.1 Sửa: app điện thoại tự nối lại (repo `MedicalSimulator`, nhánh `fix/ble-auto-reconnect`, commit `314e4bf`)
+
+`RpiBleManager` nhớ Pi mà người dùng đã nối. Khi link rớt mà không phải do người dùng ngắt, app tự nối lại bằng cách kết
+nối trực tiếp, với backoff có giới hạn 1, 2, 4, 8, 15 s rồi 30 s một lần. Vòng thử lại dừng khi nối được, khi người
+dùng ngắt, khi chuyển sang Internet, hoặc khi app đóng. Không hiện toast cho từng lần thử hỏng. `ReconnectBackoffTest`:
+2/2 đạt (`./gradlew testDebugUnitTest`). APK debug đã cài lên Galaxy S9 bằng `adb install -r`.
+
+| Thử trên điện thoại thật | Kết quả |
+|---|---|
+| Pi cắt link (`bluetoothctl disconnect`), 3 lần | Cả 3 lần tự nối lại ở lượt thử đầu; dữ liệu chạy lại sau 5,1 / 6,6 / 8,0 s tính từ lúc cắt (điện thoại mất ~2,5 s để biết link đã rớt) |
+| Điện thoại không nối được trong ~29 phút (xem dưới) | Vòng thử lại chạy đúng nhịp 30 s suốt thời gian đó. Bluetooth của Pi trở lại bình thường lúc 22:26:00 thì app nối lại ngay ở lượt 42 (22:26:11) |
+| Người dùng tự ngắt thì không tự nối lại | **Chưa thử được.** Lúc đó điện thoại đang mở app khác, nên tôi dừng thao tác trên điện thoại |
+
+Sự cố do chính bài thử gây ra: để giả lập mất kết nối lâu, tôi chạy `bluetoothctl block` với điện thoại trên Pi. BlueZ
+xóa bản ghi thiết bị, nên `unblock` không còn tác dụng, và điện thoại không nối được từ 21:56:50 tới khi tôi tắt/bật
+Bluetooth của Pi (`bluetoothctl power off/on`, 22:25:55). Sau đó quảng bá BLE trở lại với 1 instance và điện thoại tự
+nối lại. Sau này, muốn giả lập mất kết nối thì dùng `disconnect` hoặc tắt Bluetooth trên điện thoại, không dùng `block`.
