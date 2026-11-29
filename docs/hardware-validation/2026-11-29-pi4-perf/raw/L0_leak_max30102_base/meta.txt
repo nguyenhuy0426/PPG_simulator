@@ -1,0 +1,6 @@
+2026-11-29T14:01:10+07:00
+pid 30994
+6.8.0-1068-raspi
+ 14:01:10 up 18:47,  2 users,  load average: 2.04, 2.03, 1.75
+    PID ELAPSED NLWP   RSS COMMAND
+  30994      17   16 75744 /home/huy/final_project/PPG_simulator_raspi/.venv/bin/python /home/huy/final_project/PPG_simulator_raspi/main.py --page Pathology

@@ -1,0 +1,6 @@
+2026-11-29T14:45:57+07:00
+pid 33894
+6.8.0-1068-raspi
+ 14:45:57 up 19:32,  2 users,  load average: 1.78, 1.51, 1.80
+    PID ELAPSED NLWP   RSS COMMAND
+  33894      18   16 74920 /home/huy/ppg_perf_test/.venv/bin/python /home/huy/ppg_perf_test/main.py --page Pathology

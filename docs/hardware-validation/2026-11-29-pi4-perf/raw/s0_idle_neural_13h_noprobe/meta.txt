@@ -1,0 +1,6 @@
+2026-11-29T13:38:43+07:00
+pid 18504
+6.8.0-1068-raspi
+ 13:38:43 up 18:25,  2 users,  load average: 1.21, 1.25, 1.27
+    PID ELAPSED NLWP   RSS COMMAND
+  18504   46763   13 78064 /home/huy/final_project/PPG_simulator_raspi/.venv/bin/python /home/huy/final_project/PPG_simulator_raspi/main.py

@@ -1,0 +1,6 @@
+2026-11-29T13:42:44+07:00
+pid 30232
+6.8.0-1068-raspi
+ 13:42:44 up 18:29,  2 users,  load average: 1.54, 1.36, 1.31
+    PID ELAPSED NLWP   RSS COMMAND
+  30232      33   14 76144 /home/huy/final_project/PPG_simulator_raspi/.venv/bin/python /home/huy/final_project/PPG_simulator_raspi/main.py --page Neural

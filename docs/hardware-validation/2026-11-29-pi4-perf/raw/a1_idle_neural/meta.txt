@@ -1,0 +1,6 @@
+2026-11-29T14:48:24+07:00
+pid 34062
+6.8.0-1068-raspi
+ 14:48:24 up 19:34,  2 users,  load average: 1.63, 1.58, 1.79
+    PID ELAPSED NLWP   RSS COMMAND
+  34062      20   14 74692 /home/huy/ppg_perf_test/.venv/bin/python /home/huy/ppg_perf_test/main.py --page Neural

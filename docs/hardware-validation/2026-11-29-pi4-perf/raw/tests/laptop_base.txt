@@ -1,0 +1,12 @@
+# laptop x86_64, PPG_DRY_RUN=1 PYTHONNOUSERSITE=1 python -m pytest -q -rf (ML research suites test_physigpt*, test_physioflow*, test_physiomix*, test_physiogan_r excluded; see README)
+FAILED tests/test_desktop_launcher.py::TestDesktopLauncher::test_installer_builds_launchers_in_isolated_home
+FAILED tests/test_ppg_architecture_sweep.py::test_frozen_prepared_data_and_stratification
+FAILED tests/test_ppg_architecture_sweep.py::test_metrics_reward_reference_more_than_flattened_shape
+FAILED tests/test_psf_gan.py::test_puregan_and_gan_kernels_train_then_evaluate
+FAILED tests/test_user_service.py::TestInstaller::test_installs_and_enables_without_starting
+FAILED tests/test_user_service.py::TestInstaller::test_now_stops_any_other_instance_before_starting_the_unit
+FAILED tests/test_user_service.py::TestInstaller::test_now_without_a_desktop_session_leaves_the_start_to_the_next_login
+FAILED tests/test_user_service.py::TestInstaller::test_takes_over_from_the_transient_unit_of_deploy_and_run
+FAILED tests/test_user_service.py::TestParkDacs::test_missing_dacs_are_not_an_error
+9 failed, 1206 passed, 13 skipped, 31 warnings, 324 subtests passed in 345.15s (0:05:45)
+exit=1

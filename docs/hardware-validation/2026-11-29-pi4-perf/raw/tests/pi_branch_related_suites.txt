@@ -1,0 +1,5 @@
+# Pi 4, ~/ppg_perf_test (this branch), app stopped: PPG_DRY_RUN=1 PYTHONNOUSERSITE=1 .venv/bin/python -m pytest -q tests/test_ble_server.py tests/test_max30102_mode.py tests/test_signal_engine_buffer.py tests/test_signal_engine_state.py tests/test_phase4_dac.py tests/test_rate_scheduler.py tests/test_engine_startup.py tests/test_neural_preview.py tests/test_apft_preview.py tests/test_apft_fast.py tests/test_lsm_gan.py tests/test_waveform_output.py
+........................................................................ [ 92%]
+...........                                                              [100%]
+155 passed, 1 skipped in 132.39s (0:02:12)
+exit=0

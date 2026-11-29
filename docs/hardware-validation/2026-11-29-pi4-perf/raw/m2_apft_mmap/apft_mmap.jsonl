@@ -1,0 +1,4 @@
+{"mmap": false, "import_s": 5.48, "sha256_s": 2.74, "load_s": 2.55, "window_s": 41.07, "peak_rss_mb": 647.8, "rss_anon_mb": 561.0, "rss_file_mb": 87.2, "window_sha256": "2b544e8b3637951ba27bb9576f51c0778856653ae76f45e92bcba33169ff4bc1"}
+{"mmap": true, "import_s": 5.4, "sha256_s": 2.72, "load_s": 1.36, "window_s": 42.47, "peak_rss_mb": 647.5, "rss_anon_mb": 177.2, "rss_file_mb": 470.5, "window_sha256": "2b544e8b3637951ba27bb9576f51c0778856653ae76f45e92bcba33169ff4bc1"}
+{"mmap": false, "import_s": 5.48, "sha256_s": 2.71, "load_s": 2.54, "window_s": 41.11, "peak_rss_mb": 647.9, "rss_anon_mb": 561.0, "rss_file_mb": 87.2, "window_sha256": "2b544e8b3637951ba27bb9576f51c0778856653ae76f45e92bcba33169ff4bc1"}
+{"mmap": true, "import_s": 5.43, "sha256_s": 2.71, "load_s": 1.37, "window_s": 42.64, "peak_rss_mb": 647.5, "rss_anon_mb": 177.2, "rss_file_mb": 470.5, "window_sha256": "2b544e8b3637951ba27bb9576f51c0778856653ae76f45e92bcba33169ff4bc1"}

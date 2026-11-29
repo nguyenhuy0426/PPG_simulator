@@ -1,0 +1,92 @@
+{
+ "calibration": {
+  "codes": "ae27b6c34bfd52f29cbd317df8f7c44da6b80ffef18a3c57571dbf2c1e34cf50",
+  "display": "03ac55a0a3f781567da6b0674e356985d2688e3457adeb0fe75b9486767a3382",
+  "n": 6000
+ },
+ "classic": {
+  "Arrhythmia": {
+   "codes": "02d19829730a5e2e407e1314ea3d3c7558e2464c0c78c15cc873eaac5a482b38",
+   "display": "d339465e94c98d340a21777178be482ac239a7ec20764377a15a88ce18625dec",
+   "n": 6000
+  },
+  "Normal": {
+   "codes": "a85cfdfa20e3fc7f4a4c2dd2f2460f2cfa1a9b23d6d01f027252be42b63de1ac",
+   "display": "719a2e833a50ddfe07ee7e7d27532570d1e2ee928007ec8bdb7fea8d2f64ec79",
+   "n": 6000
+  },
+  "Strong Perf.": {
+   "codes": "2813e5c8edd06e8b0fef88f206d3f7f80037be43d4f8cefe8e39b1c0ddda7ded",
+   "display": "d493e0f7900d27d4931ee30dd3b971f8991027f39ac7ade8ae80499ec7688978",
+   "n": 6000
+  },
+  "Vasocnstr.": {
+   "codes": "18e2c0a524666b65dabca04c336621431ccda4c250b8988df6a756e91b608b0c",
+   "display": "755f3c04368951013cf28a1512d14a99873344719aab0b0a8ed5b17d78cbdd3c",
+   "n": 6000
+  },
+  "Vasodilat.": {
+   "codes": "c903fb4f19fb834b4fba5709efd7bfd9fdbfe5bae069ddab119e2c078ba6acbe",
+   "display": "11c7280a501dd02c9e8ad86e333a4825eaac1bd82ccf4966bdaaace9f04df950",
+   "n": 6000
+  },
+  "Weak Perf.": {
+   "codes": "eac3129fe7d65417cf22456c48a18d28667b98dc92aec586c79118e7fb098035",
+   "display": "a5d5eed7becdae928b70d4f96431ed6936f08c1779157df87e0653c8d44328f0",
+   "n": 6000
+  }
+ },
+ "clip": {
+  "codes": "dd7b715acc2c3a32a5116aeac2a45391054149788624601908e0b7918a1a016d",
+  "display": "33d23104066c2761ad3fef4e1c32a5f6b07eef35b24c2fc3cae51b0d67b5eae4",
+  "n": 6000
+ },
+ "clip_max30102": {
+  "codes": "4d93d92f9d7d8fc0a3bb6c9982be88c05b56f862c38f62be64559b5c5e530e97",
+  "display": "fc7ceaa858b8e7a1ac183223aad5d227ee9fc90a8ad55b6033207c1d08773182",
+  "n": 6000
+ },
+ "cwd": "<app dir>",
+ "flicker_run": {
+  "codes": "83c3520e06438fc5827ab6f195c3a6c3b35dc85677123227d3ffe63a1d42e4fc",
+  "writes": 300
+ },
+ "max30102": {
+  "Arrhythmia": {
+   "codes": "0fe3f08a75342e6dc6967a5b1b697ff2fef5b6d51e167103465aafe680bae31d",
+   "display": "42bd760ac870c79ac4dacd2be5d8c3f0a6b0161db9b824fc1e7d980fa546e837",
+   "n": 6000,
+   "red_levels": "b1087032a33726fc8ea295faa7bb2664ed9acb4eb95edc10cbaab15935727c9e"
+  },
+  "Normal": {
+   "codes": "793c22e25d97100b2167a3ba5ee4d48ad47100571d3afe955325a132d81b962f",
+   "display": "d4965bfa291f4af5256878d238069132d9cc944ba69a5099f2316769fe7e0a4a",
+   "n": 6000,
+   "red_levels": "375d3d6d15e0fcba83918bcc6a21d6e2296f8c10844f0c9caeccbb40cd68bf43"
+  },
+  "Strong Perf.": {
+   "codes": "e9d4dce165ce226cbb3582619f0ea915c6d870e4db4f2bc2e65199364029a5b3",
+   "display": "e43a3af3667eb9fb61397d961f07c7ab6aed1807a10ad9428d169b27edad30bb",
+   "n": 6000,
+   "red_levels": "41b6588ff7d16296891815be68eee4473da1782fea23535ef85407aec89f0c3d"
+  },
+  "Vasocnstr.": {
+   "codes": "edabd0d3a64efc25d931f9eca277767c44b59c9fe412ac60a472cfde138861db",
+   "display": "0400cf0b53caaeca87568c9d86176854849e8c3fda85ae9da7bfb609e261dd3c",
+   "n": 6000,
+   "red_levels": "861d736a217fad14fd3fce007a381b26cbebbaf0d29aa4cf327c692744d1b20b"
+  },
+  "Vasodilat.": {
+   "codes": "7a8a9996f5b74e8ee059bca49d19be6029411112bda08c673ef6ac42e86abaf1",
+   "display": "1e67a82373296b5e1145bbee551f67d11d7991213542a1a0688f079c951c61cc",
+   "n": 6000,
+   "red_levels": "2e81c3f0b4ffdec5a212a89b0142013b23e0e44f2db6b384821e0ffc9a3d1a9b"
+  },
+  "Weak Perf.": {
+   "codes": "1071afcf27d618345f2253f6c496e130e94e417352e9acc06339f492b03cb0f0",
+   "display": "ad4870b1407367f3ab4815925f17cc1e26c6619366dea2f79e00901d20455c89",
+   "n": 6000,
+   "red_levels": "cb363e51b592add0a515419384466841ab797eda0888211d7248c36455f80740"
+  }
+ }
+}

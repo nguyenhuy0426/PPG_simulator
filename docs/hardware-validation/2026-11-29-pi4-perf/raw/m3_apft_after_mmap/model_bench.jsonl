@@ -1,0 +1,4 @@
+{"phase": "start", "app": "/home/huy/ppg_perf_test", "python": "3.12.3", "cases": ["apft", "apft_range"], "epoch": 1795939184.7, "soc": {"temp_c": 69.627, "throttled": "0"}}
+{"phase": "apft", "seed": 20261229, "wall_s": 53.72, "rc": 0, "peak_rss_mb": 648.7, "samples_sha256": "459a920d5715e940429557727f65d15bc8679fb73b062a06f35f73ba6c400424", "epoch": 1795939238.5, "soc": {"temp_c": 74.01, "throttled": "0"}}
+{"phase": "apft_range", "seed": 20261329, "range": [60, 100], "wall_s": 68.16, "rc": 0, "peak_rss_mb": 662.2, "samples_sha256": "c394e9b4b156bbd256d7440d9a8f0d1b082f66ce2d3434c6a7d5b1f5f5180c2f", "measured_bpm": 78.55, "tries": 8, "epoch": 1795939306.6, "soc": {"temp_c": 76.932, "throttled": "0"}}
+{"phase": "end", "epoch": 1795939306.6, "soc": {"temp_c": 76.932, "throttled": "0"}}
