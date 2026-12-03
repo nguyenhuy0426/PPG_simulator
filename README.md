@@ -20,7 +20,7 @@
 | **Hardware** | Raspberry Pi 4; 2× MCP4725 12-bit I²C DAC (IR and RED); OPT101 photodiode receiver read back through a Grove ADC (I²C 0x08); KiCad 10 boards: LED/IR driver, OPT101 receiver, BPW34 receiver (alternative). |
 | **Real-time path** | Signal model at 100 Hz, interpolated to a nominal 500 Hz DAC stream by a dedicated writer thread, separate from the GUI thread. On the Pi, GUI + BLE + ADC read-back at 500 Hz ran 30 s with no buffer overrun or dropped sample. |
 | **Interfaces** | I²C (DACs, ADC), BLE remote control from an Android app, timestamped 100 Hz CSV recording and playback. |
-| **Tests** | `pytest` suite in `tests/` (about 600 test functions). |
+| **Tests** | `pytest` suite in `tests/` (about 1400 test functions), including dry-run whole-system loop tests and opt-in rig tests (`PPG_HW_TEST=1`). |
 | **Not yet verified** | Optical waveform fidelity and SpO₂ accuracy against a commercial oximeter. The neural waveform models are described by measured metrics only; they are not clinically validated. |
 
 ---
@@ -101,6 +101,34 @@ Classic, PPG morphology (Model) and Recordings output all go out this way.
   | Recordings (`data_1.csv`) | 79 bpm | 76.4–78.9 bpm |
 
 - No SpO₂ in this mode: both sensor channels see the same red light. The OPT101 RX pauses while the mode runs.
+
+**Pi 4 resources, optimisation, security and system test (29 November – 2 December 2026):** measured on the Pi 4;
+details, scripts and raw data in [docs/hardware-validation/2026-11-29-pi4-perf](docs/hardware-validation/2026-11-29-pi4-perf/README.md)
+and [docs/hardware-validation/2026-11-29-system-test](docs/hardware-validation/2026-11-29-system-test/README.md) (Vietnamese).
+- **Resources:** the GUI app uses about 75 MB RSS; model workers run as separate processes (LSM-GAN 220 MB, APFT-GAN
+  about 650 MB) and return their memory when done. No leak in 30-minute runs (+0.37 MB/h, then flat; Python objects,
+  threads and file descriptors flat). No thermal throttling in any run.
+- **CPU optimisations, DAC codes and model outputs bit-identical:** BLE notifies only subscribed characteristics, the
+  DAC thread sleeps until its next tick instead of waking 2000 times a second, the MAX30102 RED writer is rewritten in
+  C++ (`hw/native/`, build on the Pi with `make -C hw/native`; without the binary, or with `PPG_FLICKER_NATIVE=0`, the
+  Python writer runs), model checksums are hashed in blocks and APFT loads with `mmap`. App + writer in MAX30102 mode:
+  89 → 66 % of one core; idle app 42 → 36 %; Classic 69 → 61 %; APFT anonymous memory −384 MB.
+- **UI:** hidden pages and the Settings window are laid out once in the background after start-up (first visit to a
+  page 2–2.7 s → 74–247 ms, first Settings open 7.3 s → 0.9 s; for 30–40 s after start-up the GUI may pause once for
+  about 1.5 s). The **Settings → MAX30102** tick box is now the switch itself (takes effect and is saved at once);
+  Classic and the RX card say when the mode is on. **AC balance** and **Beep** moved to Settings, bar "Receiver".
+  The Neural page no longer stops a recording started from Recordings.
+- **System test:** both OPT101 lanes pass every rig check (99.1–99.3 Hz per channel, 0 ADC errors, RX rate correct in
+  30/30 windows, mean 75.06 bpm for 75 set). The phone controller applied every command and stayed connected 10 min;
+  its reconnect after a dropped link is in [MedicalSimulator](https://github.com/halovie123/MedicalSimulator)
+  (branch `fix/ble-auto-reconnect`).
+- **Known limits:** with the GUI running Classic, the TX ring still overflows after about 3.5 min (1929 samples dropped
+  in 5 min) because the DAC thread waits for the GIL and garbage collection; a fix exists on a separate branch and is
+  not merged. IR at 1500 mV DC sits at the OPT101 ceiling (~2.4–2.5 V); use 1300–1400 mV for headroom. RX SpO₂ needs
+  the Calibration page's SpO₂ calibration first.
+- **Security:** no secrets in the repository or its history. Open items: BLE accepts commands without pairing, the
+  trial upload uses plain HTTP, the MQTT password is shared, and the Pi's outbox (SQLite) and the trial PostgreSQL
+  database are not encrypted. They store simulated signals and metadata, not patient data.
 
 | Live monitor | Waveform setup | 30-second sequence |
 |---|---|---|
