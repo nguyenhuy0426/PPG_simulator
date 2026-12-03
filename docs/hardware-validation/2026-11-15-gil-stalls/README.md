@@ -63,3 +63,20 @@ Chưa sửa ở đây: muốn hết hẳn phải đưa RR ra khỏi GIL (process
 - `core/signal_engine.py`: cả hai ticker bù cùng `CATCH_UP_S = 40 ms` (generator 4 tick, DAC 8 tick ở 200 Hz).
 
 Đây là kiểm chứng kỹ thuật về thời gian thu/phát của mô phỏng, không liên quan độ chính xác lâm sàng.
+
+## On main, 3 December 2026
+
+Cherry-picked onto `main` after the Pi 4 optimisation (C++ MAX30102 writer, DAC thread sleeping to its next tick,
+page warm-up). Pi 4, main app directory, GUI on the Classic page, output started 16:20:49, 6 min, probe
+`docs/hardware-validation/2026-11-29-pi4-perf/tools/probe` with `PPG_PERF_DACTIME=1 PPG_PERF_RXTIME=1`
+(`2026-12-03-main-classic-gui-probe.jsonl`; lines before 16:20:49 are from earlier runs):
+
+| | Before (2026-11-29, same code without this fix) | After |
+|---|---|---|
+| Samples dropped | 433 in 5 min (1929 in another 5 min run) | 0 in 6 min |
+| Ring fill | 1023 of 1024 | 10–20 |
+| DAC tick mean / sd | 5.15 / 4.1 ms | 5.000 / 0.9–1.6 ms |
+| RX rate, gaps over 50 ms per 30 s | 90–95 Hz, 5–10 | 98.7–99.8 Hz, 0 |
+| App CPU (one core) | ~61 % | ~74 % (pidstat, 20 s) |
+
+Start-up log: `GC: 48248 start-up objects frozen (47 ms, output still off)`.

@@ -122,9 +122,14 @@ and [docs/hardware-validation/2026-11-29-system-test](docs/hardware-validation/2
   30/30 windows, mean 75.06 bpm for 75 set). The phone controller applied every command and stayed connected 10 min;
   its reconnect after a dropped link is in [MedicalSimulator](https://github.com/halovie123/MedicalSimulator)
   (branch `fix/ble-auto-reconnect`).
-- **Known limits:** with the GUI running Classic, the TX ring still overflows after about 3.5 min (1929 samples dropped
-  in 5 min) because the DAC thread waits for the GIL and garbage collection; a fix exists on a separate branch and is
-  not merged. IR at 1500 mV DC sits at the OPT101 ceiling (~2.4–2.5 V); use 1300–1400 mV for headroom. RX SpO₂ needs
+- **TX sample loss with the GUI fixed (3 December 2026):** before, with the GUI running Classic, the TX ring overflowed
+  after about 3.5 min (1929 samples dropped in 5 min) because the DAC thread waited for the GIL and for full garbage
+  collections. `core/interpreter_tuning.py` now sets a 0.5 ms GIL switch interval and freezes the start-up objects
+  out of the collector, and both real-time loops repay up to 40 ms of a stall
+  ([docs/hardware-validation/2026-11-15-gil-stalls](docs/hardware-validation/2026-11-15-gil-stalls/README.md)).
+  Pi 4, GUI on Classic, 6 min: 0 samples dropped, ring fill 10–20 of 1024, DAC tick mean 5.000 ms, RX 98.7–99.8 Hz
+  with no gap over 50 ms. Cost: the app uses about 74 % of one core in Classic instead of about 61 %.
+- **Known limits:** IR at 1500 mV DC sits at the OPT101 ceiling (~2.4–2.5 V); use 1300–1400 mV for headroom. RX SpO₂ needs
   the Calibration page's SpO₂ calibration first.
 - **Security:** no secrets in the repository or its history. Open items: BLE accepts commands without pairing, the
   trial upload uses plain HTTP, the MQTT password is shared, and the Pi's outbox (SQLite) and the trial PostgreSQL
