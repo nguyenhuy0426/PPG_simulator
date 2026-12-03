@@ -310,7 +310,7 @@ class PathologyFrame(ctk.CTkFrame):
                     text(lang, "status_dac_errors_detail").format(ir_err=ir_err, red_err=red_err))
         if engine.max30102_mode and not engine.is_calibrating:
             return (T.OK, headline or text(lang, "status_max30102"),
-                    text(lang, "status_max30102_detail").format(red=DAC_ADDR_RED, rate=MAX30102_WRITE_HZ))
+                    text(lang, "status_max30102_detail").format(ir=DAC_ADDR_IR, red=DAC_ADDR_RED, rate=MAX30102_WRITE_HZ))
         return (T.OK, headline or text(lang, "status_emitting"),
                 text(lang, "status_emitting_detail").format(rate=FS_TIMER_HZ, **addresses))
 

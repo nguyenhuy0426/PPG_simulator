@@ -92,19 +92,21 @@ COPY = {
         apply_coefficients="Apply coefficients", not_number="{key}: enter a number",
         ie_integer="Inhale : exhale requires an integer from 1 to 5", seed_integer="Seed must be an integer",
         tab_max30102="MAX30102",
-        max30102_note="Output for a MAX30102 sensor (e.g. ESP32 + MAX30102 reading HR). The sensor cancels steady "
-                      "light, so only the RED LED is driven, switched on and off {rate} times a second; "
-                      "its on-level follows the PPG. IR is off.",
-        max30102_preset="Preset while on: RED DC {dc:g} mV · AC {ac:g} mV · on-level capped at {peak:g} mV",
+        max30102_note="Output for MAX30102 sensors (e.g. ESP32 + MAX30102 reading HR and SpO₂). The sensor cancels "
+                      "steady light, so both LEDs are driven, each switched on and off {rate} times a second; "
+                      "their on-levels follow the PPG. With two sensors, one in front of each LED, IR and RED "
+                      "are read apart.",
+        max30102_preset="Preset while on: DC {dc:g} mV on both LEDs · IR AC {ac:g} mV · RED AC from the SpO₂ "
+                        "target · on-level capped at {peak:g} mV",
         max30102_user="Heart rate, SpO₂, respiration and noise stay under your control (main screen and the "
                       "other tabs). DC/AC on the Amplitude tab are held at the preset and come back when the "
                       "mode is switched off.",
-        max30102_limits="One RED channel carries no SpO₂ for the sensor: it measures the pulse rate only. "
-                        "The OPT101 reading pauses while this output runs. Bench check, not a clinical "
-                        "measurement.",
+        max30102_limits="The SpO₂ target sets the RED amplitude (ratio of ratios), so a receiver with a sensor per "
+                        "LED can read it. The OPT101 reading pauses while this output runs. Bench check, not a "
+                        "clinical measurement.",
         max30102_enable="MAX30102 mode (tick = on, untick = off; takes effect at once)",
-        max30102_on="ON: Run drives the RED LED only (IR off) for a MAX30102; the OPT101 reading pauses while "
-                    "it runs. Untick to go back to normal IR + RED output.",
+        max30102_on="ON: Run switches both the IR and RED LEDs on and off for MAX30102 sensors; the OPT101 reading "
+                    "pauses while it runs. Untick to go back to normal IR + RED output.",
         max30102_off="OFF: Run drives both IR and RED LEDs and the OPT101s read normally.",
         max30102_toast_on="MAX30102 mode on", max30102_toast_off="MAX30102 mode off",
         max30102_not_saved="MAX30102 mode changed, but config.json could not be written: it will not survive a "
@@ -146,18 +148,20 @@ COPY = {
         apply_coefficients="Áp dụng hệ số", not_number="{key}: hãy nhập một số",
         ie_integer="Hít vào : thở ra cần số nguyên từ 1 đến 5", seed_integer="Seed phải là số nguyên",
         tab_max30102="MAX30102",
-        max30102_note="Đầu ra cho cảm biến MAX30102 (ví dụ ESP32 + MAX30102 đo nhịp tim). Cảm biến tự trừ ánh "
-                      "sáng ổn định, nên chỉ LED RED được phát, bật/tắt {rate} lần mỗi giây; "
-                      "mức sáng lúc bật đi theo dạng sóng PPG. LED IR tắt.",
-        max30102_preset="Thông số đặt sẵn khi bật: RED DC {dc:g} mV · AC {ac:g} mV · mức bật tối đa {peak:g} mV",
+        max30102_note="Đầu ra cho cảm biến MAX30102 (ví dụ ESP32 + MAX30102 đo nhịp tim và SpO₂). Cảm biến tự trừ ánh "
+                      "sáng ổn định, nên cả hai LED được phát, mỗi LED bật/tắt {rate} lần mỗi giây; "
+                      "mức sáng lúc bật đi theo dạng sóng PPG. Với hai cảm biến, mỗi cái đặt trước một LED, "
+                      "kênh đỏ và IR được đọc tách nhau.",
+        max30102_preset="Thông số đặt sẵn khi bật: DC {dc:g} mV cho cả hai LED · AC của IR {ac:g} mV · AC của RED "
+                        "theo SpO₂ đặt · mức bật tối đa {peak:g} mV",
         max30102_user="Nhịp tim, SpO₂, nhịp thở và nhiễu vẫn do bạn điều khiển (màn hình chính và các tab "
                       "khác). DC/AC ở tab Biên độ được giữ theo thông số đặt sẵn và trở lại giá trị cũ khi tắt "
                       "chế độ này.",
-        max30102_limits="Chỉ một kênh RED nên cảm biến không đo được SpO₂: chỉ đo nhịp tim. Việc đọc OPT101 "
-                        "tạm dừng trong lúc phát chế độ này. Đây là kiểm tra trên bàn thử, không phải phép đo "
-                        "lâm sàng.",
+        max30102_limits="SpO₂ đặt quyết định biên độ RED (tỉ số R), nên bộ thu có một cảm biến cho mỗi LED đọc được "
+                        "nó. Việc đọc OPT101 tạm dừng trong lúc phát chế độ này. Đây là kiểm tra trên bàn thử, "
+                        "không phải phép đo lâm sàng.",
         max30102_enable="Chế độ MAX30102 (tick = bật, bỏ tick = tắt; có hiệu lực ngay)",
-        max30102_on="ĐANG BẬT: Phát chỉ dùng LED RED (LED IR tắt) cho MAX30102; OPT101 tạm dừng đọc trong lúc "
+        max30102_on="ĐANG BẬT: Phát bật/tắt cả LED IR và RED cho cảm biến MAX30102; OPT101 tạm dừng đọc trong lúc "
                     "phát. Bỏ tick để về phát IR + RED bình thường.",
         max30102_off="ĐANG TẮT: Phát dùng cả LED IR và RED, hai OPT101 đọc bình thường.",
         max30102_toast_on="Đã bật chế độ MAX30102", max30102_toast_off="Đã tắt chế độ MAX30102",

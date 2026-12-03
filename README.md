@@ -86,9 +86,11 @@ scripts and raw captures in [docs/hardware-validation/2026-11-14-ir-overload](do
   [MedicalSimulator](https://github.com/halovie123/MedicalSimulator).
 
 **MAX30102 mode (23 November 2026):** a MAX30102 cancels the steady simulator light as ambient light. With
-**Settings → MAX30102** on, the red LED flickers between 0 and the PPG level 1500 times a second (preset DC 600 /
-AC 300 mV, IR off), and a MAX30102 reads the pulse. HR, SpO₂ target, respiration and noise stay the user's;
-Classic, PPG morphology (Model) and Recordings output all go out this way.
+**Settings → MAX30102** on, both LEDs flicker between 0 and their PPG level 1500 times a second each (DC 600 mV on
+both; IR AC 300 mV, RED AC from the SpO₂ target as in Classic), and a MAX30102 in front of each LED reads its pulse.
+One writer process (`hw/native/max30102_flicker`, `make -C hw/native`) writes IR 0x61 then RED 0x60 on every toggle.
+HR, SpO₂ target, respiration and noise stay the user's; Classic, PPG morphology (Model) and Recordings output all go
+out this way. (Until 4 Dec 2026 the mode drove the red LED only.)
 - Bench test with an ESP32-S3 + MAX30102 ([firmware/esp32s3_max30102](firmware/esp32s3_max30102/README.md)): 114 of
   115 one-second reports OK, darkness NO SIGNAL, 0 I2C errors
   ([docs/hardware-validation/2026-11-23-max30102](docs/hardware-validation/2026-11-23-max30102/README.md)).
@@ -100,7 +102,9 @@ Classic, PPG morphology (Model) and Recordings output all go out this way.
   | Model (Gaussian clip) | 80 bpm | 79.2–80.1 bpm |
   | Recordings (`data_1.csv`) | 79 bpm | 76.4–78.9 bpm |
 
-- No SpO₂ in this mode: both sensor channels see the same red light. The OPT101 RX pauses while the mode runs.
+- With one sensor, both of its channels see the same light, so there is no SpO₂ from it. With one sensor in front
+  of each LED (the 4 Dec 2026 bench below) the red and IR channels are read apart. The OPT101 RX pauses while the
+  mode runs.
 
 **Pi 4 resources, optimisation, security and system test (29 November – 2 December 2026):** measured on the Pi 4;
 details, scripts and raw data in [docs/hardware-validation/2026-11-29-pi4-perf](docs/hardware-validation/2026-11-29-pi4-perf/README.md)
@@ -326,7 +330,7 @@ PPG_simulator_raspi/
 ├── hw/
 │   ├── opt101_rx.py             # Grove Base Hat ADC reader (A0/A4 channels)
 │   ├── dac_manager.py           # Dual MCP4725 I2C DAC controllers
-│   └── max30102_flicker.py      # MAX30102 mode: paced red-LED on/off writer (its own process)
+│   └── max30102_flicker.py      # MAX30102 mode: paced IR + RED LED on/off writer (its own process)
 ├── models/
 │   ├── ppg_model.py             # PPG physiological synthesis model
 │   ├── noise.py                 # Artefact generators (absolute-mV, band-limited)
@@ -514,25 +518,30 @@ are not. Receive SpO₂ fits record whether AC balance was on and apply only in 
 this simulator's own receiver; it is not a calibration of another receiver.
 Dry-run mode and unplugged sensors explicitly show disconnected states without fabricating data.
 
-**MAX30102 mode (Settings → MAX30102):** tick *MAX30102 mode* and press *Apply MAX30102 mode*; the choice is saved
+**MAX30102 mode (Settings → MAX30102):** tick *MAX30102 mode* (it takes effect at once); the choice is saved
 in `config.json` (`max30102_mode`).
 
 - **What the mode does:**
-  - DC/AC of both channels are set to the preset DC 600 / AC 300 mV and held there; the amplitude tab cannot move
-    them while the mode is on.
-  - Only the red LED is driven, as an on/off flicker at 1500 writes/s whose on-level follows the PPG, capped at
-    1000 mV. IR stays at 0 V.
+  - DC of both channels is set to the preset 600 mV and IR AC to 300 mV and held there; the amplitude tab cannot
+    move them while the mode is on. RED AC is not held: it follows the SpO₂ target (R = (110 − SpO₂) / 25), as in
+    Classic.
+  - Both LEDs are driven, each as an on/off flicker at 1500 writes/s whose on-level follows the PPG, capped at
+    1000 mV.
   - Heart rate, SpO₂ target, respiration and noise remain yours, on the page or from the phone.
   - Switching the mode off puts your own DC/AC back. A saved configuration keeps your values, not the preset.
-- **Model and Recordings in this mode:** clips are rescaled so their pulse spans DC 600 → 900 mV; the shape, beat
-  timing and respiration of the clip are kept. The DC/AC sliders of the PPG morphology page do not apply, and both
+- **Model and Recordings in this mode:** both lanes of a clip are mapped onto DC 600 mV with one gain, so the larger
+  lane's pulse spans 600 → 900 mV and the ratio of the two lanes' relative modulations (what R is made of) is the
+  clip's own; the shape, beat timing and respiration are kept. The DC/AC sliders of the PPG morphology page do not apply, and both
   pages say so in their status line.
-- **Rates:** the writes come from a separate paced process (`hw/max30102_flicker.py`). The rate is chosen to stay
-  away from multiples of the sensor's sample rate: 2000 writes/s at 200 sps read 144 bpm for 75 bpm.
+- **Rates:** the writes come from one separate paced process (`hw/max30102_flicker.py`, or the native build). The
+  rate is chosen to stay away from multiples of the sensor's sample rate: 2000 writes/s at 200 sps read 144 bpm for
+  75 bpm. One bus carries one transaction at a time: two writer processes (one per LED) each waited for the other and
+  both receivers lost the pulse on the bench, so both DACs share one schedule. Bench overrides: `PPG_MAX30102_LEDS`
+  (`both`, `ir`, `red`) and `PPG_MAX30102_WRITE_HZ`.
 - **OPT101:** acquisition is paused while the output runs, because its I2C reads disturbed the write timing. AC
   balance does not apply in this mode.
-- **Not covered:** the mode gives a heart rate to a MAX30102, not SpO₂ or a calibrated waveform. A Calibration-page
-  test signal is never flickered.
+- **Not covered:** the output is a heart rate and an R for a MAX30102 pair, not a calibrated waveform or a clinical
+  SpO₂. A Calibration-page test signal is never flickered.
 
 **Neural Sequence & Morphology Evaluation:** the **04 PPG morphology** page allows selecting
 between the standard three-Gaussian pulse synthesis and an experimental 30-second LSM-GAN

@@ -1,4 +1,4 @@
-"""MAX30102 mode: RED-only on/off output with a preset amplitude; HR, SpO2, RR and noise stay the user's."""
+"""MAX30102 mode: on/off output of both LEDs with a preset amplitude; HR, SpO2, RR and noise stay the user's."""
 import os
 import threading
 import time
@@ -43,7 +43,8 @@ def test_mode_applies_the_preset_and_puts_the_user_amplitude_back():
     p = engine.ppg_params
     assert engine.max30102_mode
     assert {k: getattr(p, k) for k in MAX30102_PRESET} == MAX30102_PRESET
-    assert p.dc_red_mv == MAX30102_DC_MV and p.ac_red_mv == MAX30102_AC_MV
+    assert p.dc_red_mv == MAX30102_DC_MV and p.ac_ir_mv == MAX30102_AC_MV
+    assert p.ac_red_mv is None            # RED AC follows the SpO2 target
 
     engine.set_max30102_mode(False)
     p = engine.ppg_params
@@ -64,7 +65,7 @@ def test_user_controls_stay_free_while_the_amplitude_is_held():
     p = engine.ppg_params
     assert (p.heart_rate, p.spo2, p.resp_rate, p.noise_kind, p.noise_amplitude_mv) == (96, 88, 22, "white", 5.0)
     assert {k: getattr(p, k) for k in MAX30102_PRESET} == MAX30102_PRESET
-    assert engine.ppg_model.params.ac_red_mv == MAX30102_AC_MV
+    assert engine.ppg_model.params.ac_red_mv is None
 
 
 def test_saved_config_keeps_the_user_amplitude_not_the_preset():
@@ -85,7 +86,7 @@ def test_loading_parameters_in_the_mode_keeps_the_preset():
     params.dc_red_mv, params.ac_red_mv = 1500.0, None
     engine.load_parameters(params)
     assert engine.ppg_params.dc_red_mv == MAX30102_DC_MV
-    assert engine.ppg_params.ac_red_mv == MAX30102_AC_MV
+    assert engine.ppg_params.ac_red_mv is None
 
 
 class _BusDACs:
@@ -93,13 +94,14 @@ class _BusDACs:
 
     is_ready = True
 
-    def __init__(self):
+    def __init__(self, transaction_s=0.0003):
+        self.transaction_s = transaction_s
         self.writes = []
         self.last_ir = self.last_red = DAC_IDLE_VALUE
         self._lock = threading.Lock()
 
     def _record(self, channel, code):
-        time.sleep(0.0003)
+        time.sleep(self.transaction_s)
         with self._lock:
             self.writes.append((channel, code))
 
@@ -116,8 +118,8 @@ class _BusDACs:
         return True
 
 
-def _run(engine, seconds):
-    engine.dac_manager = _BusDACs()
+def _run(engine, seconds, transaction_s=0.0003):
+    engine.dac_manager = _BusDACs(transaction_s)
     engine.start_simulation(engine.ppg_params.condition)
     try:
         time.sleep(seconds)
@@ -133,21 +135,54 @@ def _red_while_running(writes):
     return running, [code for ch, code in running if ch == "red"]
 
 
-def test_output_is_red_only_on_off_following_the_pulse():
+def _ir_red_while_running(writes):
+    """(IR codes, RED codes) written while running: set_values writes IR, then RED."""
+    running = list(writes)
+    while running[-1][1] == DAC_IDLE_VALUE:   # the parking writes of stop_simulation
+        running.pop()
+    return ([code for ch, code in running if ch == "ir"], [code for ch, code in running if ch == "red"])
+
+
+def _span(codes):
+    return max(codes) - min(codes[50:])
+
+
+def test_output_switches_both_leds_on_off_following_the_pulse():
     engine = SignalEngine()
     engine.update_heart_rate(120)
     engine.update_noise_settings("none", 0.0, 0.0, None, 0.0)
     engine.set_max30102_mode(True)
-    running, red = _red_while_running(_run(engine, 1.2))
-    assert all(code == DAC_IDLE_VALUE for ch, code in running if ch == "ir")
-    first = next(i for i, code in enumerate(red) if code != DAC_IDLE_VALUE)   # level is 0 until the first sample
-    on, off = red[first::2], red[first + 1::2]
-    assert set(off) == {DAC_IDLE_VALUE}
+    ir, red = _ir_red_while_running(_run(engine, 1.2))
+    first = next(i for i, (a, b) in enumerate(zip(ir, red)) if a != DAC_IDLE_VALUE and b != DAC_IDLE_VALUE)
     low = dac_voltage_to_code(MAX30102_DC_MV / 1000) - 5
-    assert min(on[50:]) >= low                               # never below the DC between beats
-    assert max(on) <= dac_voltage_to_code(MAX30102_PEAK_MAX_MV / 1000)
-    assert max(on) - min(on[50:]) > dac_voltage_to_code(0.6 * MAX30102_AC_MV / 1000)   # pulses reach the LED
+    cap = dac_voltage_to_code(MAX30102_PEAK_MAX_MV / 1000)
+    for codes in (ir, red):
+        on, off = codes[first::2], codes[first + 1::2]
+        assert set(off) == {DAC_IDLE_VALUE}
+        assert min(on[50:]) >= low                           # never below the DC between beats
+        assert max(on) <= cap
+    # 99 % target: R is about 0.44, so the RED pulse is smaller than the IR one, and both reach the LED
+    assert _span(ir[first::2]) > dac_voltage_to_code(0.6 * MAX30102_AC_MV / 1000)
+    assert 0.2 * _span(ir[first::2]) < _span(red[first::2]) < 0.7 * _span(ir[first::2])
     assert engine.get_stats()["max30102_writes"] >= len(red) - 1
+
+
+def test_the_spo2_target_sets_the_red_amplitude_in_the_mode():
+    """In the mode RED AC follows the SpO2 target (R = (110 - SpO2) / 25), as in Classic; IR keeps the preset."""
+    spans = {}
+    for spo2 in (99, 85):
+        engine = SignalEngine()
+        engine.update_heart_rate(90)
+        engine.update_noise_settings("none", 0.0, 0.0, None, 0.0)
+        engine.set_max30102_mode(True)
+        engine.update_spo2_target(spo2)
+        assert engine.ppg_params.ac_red_mv is None
+        ir, red = _ir_red_while_running(_run(engine, 1.5))
+        first = next(i for i, (a, b) in enumerate(zip(ir, red)) if a != DAC_IDLE_VALUE and b != DAC_IDLE_VALUE)
+        spans[spo2] = (_span(ir[first::2]), _span(red[first::2]))
+    assert spans[85][1] > 1.8 * spans[99][1]                  # R 1.0 against 0.44
+    assert spans[85][0] == pytest.approx(spans[99][0], rel=0.15)
+    assert spans[85][1] == pytest.approx(spans[85][0], rel=0.25)
 
 
 def test_writes_are_paced_at_the_configured_rate():
@@ -155,7 +190,7 @@ def test_writes_are_paced_at_the_configured_rate():
     engine = SignalEngine()
     engine.set_max30102_mode(True)
     seconds = 2.0
-    _, red = _red_while_running(_run(engine, seconds))
+    _, red = _red_while_running(_run(engine, seconds, transaction_s=0.00005))   # the thread writes both LEDs per toggle
     assert 0.85 * MAX30102_WRITE_HZ * seconds <= len(red) <= 1.02 * MAX30102_WRITE_HZ * seconds
 
 
@@ -165,7 +200,7 @@ def test_peak_is_capped_with_noise():
     engine.set_max30102_mode(True)
     writes = _run(engine, 0.6)
     peak = dac_voltage_to_code(MAX30102_PEAK_MAX_MV / 1000)
-    assert max(code for ch, code in writes if ch == "red") <= peak
+    assert max(code for ch, code in writes if ch in ("ir", "red")) <= peak
     assert engine.get_stats()["max30102_clipped"] > 0
 
 
@@ -203,11 +238,11 @@ def test_writer_loop_toggles_on_schedule_and_parks():
     def sleep(dt):
         t[0] += dt
 
-    feed = iter([[700], [], [5000], [], [], [800], None])   # 5000 is above the peak
+    feed = iter([[(700,)], [], [(5000,)], [], [], [(800,)], None])   # 5000 is above the peak
     writes = []
 
-    def write(code):
-        writes.append((round(t[0], 6), code))
+    def write(codes):
+        writes.append((round(t[0], 6), codes[0]))
         t[0] += 0.0004                                        # one I2C transaction
     n = run(write, lambda: next(feed), 1500, 1000, clock=clock, sleep=lambda dt: sleep(dt))
     assert n == len(writes) == 6
@@ -222,7 +257,7 @@ def test_writer_reads_levels_from_a_pipe_and_stops_on_q_or_eof():
     read = _stdin_levels(r)
     assert read() == []
     os.write(w, b"12\n3")
-    assert read() == [12]
+    assert read() == [(12,)]
     os.write(w, b"4\n\nq\n")
     assert read() is None
     os.close(w)
@@ -298,6 +333,29 @@ def _pulse_clip(name="clip", seconds=3.0, rate=100.0, dc=1.5, ac=0.045, hr=90, f
     return WaveformClip(tuple(rows), rate, name)
 
 
+def _span_of(values):
+    values = sorted(values)
+    k = int(0.02 * (len(values) - 1))
+    return values[len(values) - 1 - k] - values[k]
+
+
+def test_clip_levels_keep_the_ratio_of_the_relative_modulations():
+    """Both lanes onto one DC with one gain: AC_red / AC_ir of the output is the clip's m_red / m_ir (R's ingredients)."""
+    from core.signal_engine import SignalEngine as Engine
+    engine = Engine()
+    engine.set_max30102_mode(True)
+    clip = _pulse_clip(dc=1.2, ac=0.08)             # RED pulse is half the IR one at the same DC: m_red / m_ir = 0.5
+    with engine._model_lock:
+        engine._waveform_clip = clip
+        levels = [engine._max30102_clip_levels(row[1], row[2]) for row in clip.samples]
+    ir, red = [lv[0] for lv in levels], [lv[1] for lv in levels]
+    assert _span_of(ir) == pytest.approx(MAX30102_AC_MV / 1000, rel=0.02)
+    assert _span_of(red) / _span_of(ir) == pytest.approx(0.5, rel=0.03)
+    dc = MAX30102_DC_MV / 1000
+    assert min(ir) >= dc - 1e-3 and min(red) >= dc - 1e-3
+    assert abs(sum(ir) / len(ir) - sum(red) / len(red)) < 0.01   # the two lanes ride on the same DC
+
+
 def test_pulse_span_picks_the_lane_with_the_larger_pulse():
     from core.waveform_clip import pulse_span
     lane, low, high = pulse_span(_pulse_clip())
@@ -306,8 +364,8 @@ def test_pulse_span_picks_the_lane_with_the_larger_pulse():
 
 
 @pytest.mark.parametrize("flat_ir", [False, True])
-def test_model_and_recording_clips_flicker_red_at_the_preset(flat_ir):
-    """Model (GAN/Gaussian) and Recording pages play WaveformClips; the sensor needs them on the RED flicker too."""
+def test_model_and_recording_clips_flicker_both_leds_at_the_preset(flat_ir):
+    """Model (GAN/Gaussian) and Recording pages play WaveformClips; the sensors need them on the flicker too."""
     engine = SignalEngine()
     engine.set_max30102_mode(True)
     engine.dac_manager = _BusDACs()
@@ -316,14 +374,15 @@ def test_model_and_recording_clips_flicker_red_at_the_preset(flat_ir):
         time.sleep(1.2)
     finally:
         engine.stop_simulation()
-    running, red = _red_while_running(engine.dac_manager.writes)
-    assert all(code == DAC_IDLE_VALUE for ch, code in running if ch == "ir")
-    first = next(i for i, code in enumerate(red) if code != DAC_IDLE_VALUE)
-    on, off = red[first::2], red[first + 1::2]
-    assert set(off) == {DAC_IDLE_VALUE}
+    ir, red = _ir_red_while_running(engine.dac_manager.writes)
+    first = next(i for i, (a, b) in enumerate(zip(ir, red)) if a != DAC_IDLE_VALUE and b != DAC_IDLE_VALUE)
     dc, top = dac_voltage_to_code(MAX30102_DC_MV / 1000), dac_voltage_to_code((MAX30102_DC_MV + MAX30102_AC_MV) / 1000)
-    assert min(on) >= dc - 15 and max(on) <= top + 15          # the clip's own 1.2 V / 80 mV is not used
-    assert max(on) - min(on) > 0.8 * (top - dc)
+    for codes in (ir, red):
+        assert set(codes[first + 1::2]) == {DAC_IDLE_VALUE}
+        on = codes[first::2]
+        assert min(on) >= dc - 15 and max(on) <= top + 15      # the clip's own 1.2 V / 80 mV is not used
+    ref = (red if flat_ir else ir)[first::2]                   # the lane with the pulse sets the scale
+    assert max(ref) - min(ref) > 0.8 * (top - dc)
     assert engine.get_stats()["max30102_writes"] >= len(red) - 1
 
 
@@ -348,7 +407,7 @@ def test_a_flat_clip_holds_the_preset_dc():
     engine.start_simulation(engine.ppg_params.condition, waveform_clip=clip)
     engine.stop_simulation()
     with engine._model_lock:
-        assert engine._max30102_clip_level(1.5, 1.5) == pytest.approx(MAX30102_DC_MV / 1000)
+        assert engine._max30102_clip_levels(1.5, 1.5) == pytest.approx((MAX30102_DC_MV / 1000,) * 2)
 
 
 def test_writer_process_parks_red_on_sigterm(tmp_path, monkeypatch):
@@ -387,7 +446,7 @@ def fake_native(tmp_path, monkeypatch):
     if shutil.which("g++") is None:
         pytest.skip("g++ not installed")
     binary = tmp_path / "max30102_flicker"
-    subprocess.run(["g++", "-O2", "-std=c++17", "-DFLICKER_FAKE_I2C", "-o", str(binary), flicker.NATIVE_SOURCE],
+    subprocess.run(["g++", "-O2", "-std=c++17", "-pthread", "-DFLICKER_FAKE_I2C", "-o", str(binary), flicker.NATIVE_SOURCE],
                    check=True)
     log_path = tmp_path / "writes.txt"
     monkeypatch.setattr(flicker, "NATIVE_BINARY", str(binary))
@@ -469,3 +528,79 @@ def test_native_writer_is_used_only_when_built_newer_than_its_source(tmp_path, m
     assert flicker.native_writer() == str(binary)
     monkeypatch.setenv("PPG_FLICKER_NATIVE", "0")
     assert flicker.native_writer() is None                       # forced off
+
+
+def test_flicker_pair_writes_both_leds_from_one_process(tmp_path, monkeypatch):
+    """IR 0x61 and RED 0x60 share one writer process and one schedule: IR then RED on every toggle."""
+    from hw.max30102_flicker import FlickerPair
+    log_path = tmp_path / "writes.txt"
+    (tmp_path / "smbus2.py").write_text(
+        "class SMBus:\n"
+        "    def __init__(self, bus): self.f = open(%r, 'a')\n"
+        "    def __enter__(self): return self\n"
+        "    def __exit__(self, *a): self.f.close()\n"
+        "    def write_byte_data(self, addr, hi, lo): self.f.write(f'{addr} {(hi << 8) | lo}\\n')\n" % str(log_path))
+    monkeypatch.setenv("PYTHONPATH", str(tmp_path))
+    monkeypatch.setenv("PPG_FLICKER_NATIVE", "0")
+    pair = FlickerPair.start(1, 0x61, 0x60, 1500, 1000)
+    assert not pair.native
+    pair.set_levels(900, 400)
+    time.sleep(0.4)
+    pair.set_levels(5000, 0)                    # IR capped at the peak in the process
+    time.sleep(0.3)
+    writes, errors, status = pair.stop()
+    rows = [tuple(map(int, line.split())) for line in log_path.read_text().splitlines()]
+    assert status == 0 and errors == 0 and not pair.failed
+    assert writes == len(rows) - 2              # plus one parking write per LED
+    assert [addr for addr, _ in rows] == [0x61, 0x60] * (len(rows) // 2)      # IR then RED, every toggle
+    ir, red = [c for a, c in rows if a == 0x61], [c for a, c in rows if a == 0x60]
+    assert ir[-1] == 0 and red[-1] == 0
+    assert 900 in ir and max(ir) == 1000 and 400 in red and max(red) == 400
+    assert set(ir[1:-1:2]) == {0} and set(red[1:-1:2]) == {0}                 # every second toggle is the off level
+    assert 0.8 * 1500 * 0.7 <= len(ir) <= 1.1 * 1500 * 0.7
+
+
+def test_flicker_pair_can_leave_one_led_parked_for_a_cross_light_check(tmp_path, monkeypatch):
+    from hw.max30102_flicker import FlickerPair
+    (tmp_path / "smbus2.py").write_text(
+        "class SMBus:\n"
+        "    def __init__(self, bus): self.f = open(%r, 'a')\n"
+        "    def __enter__(self): return self\n"
+        "    def __exit__(self, *a): self.f.close()\n"
+        "    def write_byte_data(self, addr, hi, lo): self.f.write(f'{addr}\\n')\n" % str(tmp_path / "writes.txt"))
+    monkeypatch.setenv("PYTHONPATH", str(tmp_path))
+    monkeypatch.setenv("PPG_FLICKER_NATIVE", "0")
+    pair = FlickerPair.start(1, 0x61, 0x60, 1500, 1000, leds="red")
+    pair.set_levels(900, 500)
+    time.sleep(0.3)
+    pair.stop()
+    assert set((tmp_path / "writes.txt").read_text().split()) == {"96"}      # only 0x60 was ever written
+    with pytest.raises(ValueError):
+        FlickerPair.start(1, 0x61, 0x60, 1500, 1000, leds="green")
+
+
+def test_native_writer_writes_several_dacs_on_one_schedule(fake_native):
+    from hw.max30102_flicker import FlickerPair
+    pair = FlickerPair.start(1, 0x61, 0x60, 1500, 1000)
+    assert pair.native
+    pair.set_levels(900, 400)
+    time.sleep(0.3)
+    pair.set_levels(4000, 0)                    # capped at the peak in the process
+    time.sleep(0.3)
+    writes, errors, status = pair.stop()
+    rows = _logged(fake_native)
+    assert status == 0 and errors == 0
+    assert writes == len(rows) - 2              # plus one parking write per LED
+    assert [addr for addr, _ in rows] == [0x61, 0x60] * (len(rows) // 2)
+    ir, red = [c for a, c in rows if a == 0x61], [c for a, c in rows if a == 0x60]
+    assert ir[-1] == 0 and red[-1] == 0 and 900 in ir and max(ir) == 1000 and 400 in red and max(red) == 400
+    assert 0.8 * 1500 * 0.6 <= len(ir) <= 1.1 * 1500 * 0.6
+
+
+def test_native_writer_stops_on_a_row_with_the_wrong_number_of_levels(fake_native):
+    from hw.max30102_flicker import FlickerPair
+    pair = FlickerPair.start(1, 0x61, 0x60, 1500, 1000)
+    pair._proc._proc.stdin.write("900\n")      # one code for two DACs: not the protocol
+    pair._proc._proc.stdin.flush()
+    out, _ = pair._proc._proc.communicate(timeout=2)
+    assert pair._proc._proc.returncode == 1 and out.startswith("writes ")

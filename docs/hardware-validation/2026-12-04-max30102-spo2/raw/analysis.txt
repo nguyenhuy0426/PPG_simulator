@@ -1,0 +1,11 @@
+sensor sample rates: 99.96 / 103.49 Hz
+start    TX gen  97.90 | RX gen  96.28 opt  95.86 | HR tx  75.01 est s1  74.06 s2  75.05 | fw s1 0/27   -   s2 28/28  72.56
+spo2_95  TX gen  93.96 | RX gen  95.44 opt  94.83 | HR tx  74.73 est s1  74.33 s2  74.68 | fw s1 11/28  74.77 s2 28/28  72.45
+spo2_90  TX gen  89.41 | RX gen  91.59 opt  90.06 | HR tx  74.99 est s1  74.78 s2  74.83 | fw s1 27/27  75.57 s2 28/28  72.45
+spo2_85  TX gen  85.00 | RX gen  87.53 opt  85.03 | HR tx  75.06 est s1  75.08 s2  75.00 | fw s1 27/27  75.33 s2 28/28  72.69
+spo2_90  TX gen  89.41 | RX gen  90.44 opt  88.64 | HR tx  74.88 est s1  74.49 s2  74.77 | fw s1 27/27  74.94 s2 28/28  72.45
+spo2_95  TX gen  93.96 | RX gen  94.94 opt  94.20 | HR tx  75.06 est s1  74.49 s2  75.04 | fw s1 19/27  74.55 s2 28/28  72.44
+spo2_99  TX gen  97.92 | RX gen  96.90 opt  96.64 | HR tx  75.21 est s1  74.93 s2  75.13 | fw s1 0/27   -   s2 28/28  72.89
+hr_60    TX gen  96.86 | RX gen  96.00 opt  95.51 | HR tx  60.12 est s1  59.94 s2  59.98 | fw s1 1/23  61.00 s2 23/23  58.14
+hr_90    TX gen  96.95 | RX gen (mismatch) opt (mismatch) | HR tx  89.84 est s1  89.56 s2  89.69 | fw s1 4/22  90.62 s2 23/23  87.04
+hr_120   TX gen  97.05 | RX gen (mismatch) opt (mismatch) | HR tx 120.67 est s1   -   s2 121.08 | fw s1 0/22   -   s2 23/23 116.47

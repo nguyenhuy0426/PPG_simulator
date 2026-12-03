@@ -61,9 +61,9 @@ _TEXT = {
         "status_stopped_detail": "DACs held at 0 V (LEDs off).",
         "status_stopped_no_dac": "No MCP4725 found at 0x{ir:02X}/0x{red:02X}; output stays off.",
         "status_max30102": "MAX30102 mode running.",
-        "status_max30102_detail": "Only RED (0x{red:02X}) is driven, {rate} on/off writes/s; IR off; OPT101 paused. "
+        "status_max30102_detail": "IR (0x{ir:02X}) and RED (0x{red:02X}) are driven, {rate} on/off writes/s each; OPT101 paused. "
                                   "Turn it off in Settings → MAX30102.",
-        "status_max30102_armed": "MAX30102 mode is on: Run will drive the RED LED only and pause the OPT101s "
+        "status_max30102_armed": "MAX30102 mode is on: Run will switch both LEDs on and off and pause the OPT101s "
                                  "(Settings → MAX30102).",
         "applied": "Applied to the generator.", "csv_saved": "CSV saved in dataset/.",
         "record_needs_run": "Start output before recording.", "record_failed": "Recording could not start.",
@@ -123,9 +123,9 @@ _TEXT = {
         "status_stopped_detail": "DAC giữ 0 V (LED tắt).",
         "status_stopped_no_dac": "Không thấy MCP4725 ở 0x{ir:02X}/0x{red:02X}; đầu ra vẫn tắt.",
         "status_max30102": "Đang phát chế độ MAX30102.",
-        "status_max30102_detail": "Chỉ RED (0x{red:02X}) được phát, bật/tắt {rate} lần/giây; IR tắt; OPT101 tạm dừng. "
+        "status_max30102_detail": "IR (0x{ir:02X}) và RED (0x{red:02X}) cùng được phát, mỗi LED bật/tắt {rate} lần/giây; OPT101 tạm dừng. "
                                   "Tắt ở Cài đặt → MAX30102.",
-        "status_max30102_armed": "Chế độ MAX30102 đang bật: bấm Phát sẽ chỉ phát LED RED và tạm dừng OPT101 "
+        "status_max30102_armed": "Chế độ MAX30102 đang bật: bấm Phát sẽ bật/tắt cả hai LED và tạm dừng OPT101 "
                                  "(Cài đặt → MAX30102).",
         "applied": "Đã áp dụng cho bộ phát.", "csv_saved": "Đã lưu CSV vào dataset/.",
         "record_needs_run": "Hãy Phát trước khi ghi.", "record_failed": "Không bắt đầu ghi được.",

@@ -48,9 +48,10 @@ cd test && gcc -O2 -Wall -Wextra -fsanitize=address,undefined -I../src host_test
 
 A MAX30102 cancels steady light as ambient, so a continuous simulator LED gives NO SIGNAL. Two ways to drive it:
 
-- **In the app (normal use):** open Settings → **MAX30102**, tick the mode, press Apply, then Run Classic, or press
-  *Play LED* on the PPG morphology page or *Play* on Recordings. The red LED then flickers at 1500 writes/s with
-  DC 600 / AC 300 mV, and the IR LED is off. HR, SpO₂ target, respiration and noise stay under your control. The
+- **In the app (normal use):** open Settings → **MAX30102**, tick the mode, then Run Classic, or press
+  *Play LED* on the PPG morphology page or *Play* on Recordings. Both LEDs then flicker at 1500 writes/s with
+  DC 600 mV (IR AC 300 mV, RED AC from the SpO₂ target). One sensor sees both as one light; two sensors, one in
+  front of each LED, read red and IR apart. HR, SpO₂ target, respiration and noise stay under your control. The
   OPT101 RX pauses while the mode runs.
 - **Standalone, with the app stopped:** `bench/pi_red_flicker.py` (flicker) or `bench/pi_led_ppg.py` (steady
   Classic output, which the sensor cancels).

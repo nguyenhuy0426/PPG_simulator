@@ -17,13 +17,13 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import (
     MODEL_DT_PPG, MODEL_TICK_US_PPG, UPSAMPLE_RATIO_PPG,
-    SIGNAL_BUFFER_SIZE, DAC_IDLE_VALUE, FS_TIMER_HZ, DAC_FULLSCALE_V, DRY_RUN, I2C_BUS, DAC_ADDR_RED,
+    SIGNAL_BUFFER_SIZE, DAC_IDLE_VALUE, FS_TIMER_HZ, DAC_FULLSCALE_V, DRY_RUN, I2C_BUS, DAC_ADDR_RED, DAC_ADDR_IR,
     MAX30102_DC_MV, MAX30102_AC_MV, MAX30102_PEAK_MAX_MV, MAX30102_WRITE_HZ,
 )
 from models.ppg_model import PPGModel, PPGParameters, COND_NORMAL, CONDITION_NAMES, POLARITY_ABOVE_DC
 from hw.dac_manager import DACManager
-from hw.max30102_flicker import FlickerProcess, ThreadFlicker
-from core.waveform_clip import pulse_span
+from hw.max30102_flicker import FlickerPair, ThreadFlicker
+from core.waveform_clip import modulation_map
 from calibration import dac_voltage_to_code
 from core.rate_scheduler import FixedRateTicker
 from comm.logger import log
@@ -68,14 +68,16 @@ PB_PAUSED   = 2
 RECORD_PUMP_INTERVAL_S = 0.25
 
 # MAX30102 mode (config.MAX30102_*): amplitude settings the mode replaces with its preset and puts back on exit.
+# Both LEDs ride on the same DC; IR carries the preset AC and RED the AC that the SpO2 target asks for
+# (ac_red_mv None: R follows the SpO2 value, as in Classic).
 MAX30102_PRESET = {
     "dc_ir_mv": MAX30102_DC_MV, "dc_red_mv": MAX30102_DC_MV,
-    "ac_ir_mv": MAX30102_AC_MV, "ac_red_mv": MAX30102_AC_MV,
+    "ac_ir_mv": MAX30102_AC_MV, "ac_red_mv": None,
     "output_dc_offset_mv": 0.0, "amplification": 1.0, "ac_polarity": POLARITY_ABOVE_DC,
     "lock_ac": False, "lock_dc": False,
 }
 MAX30102_SAVED_FIELDS = tuple(MAX30102_PRESET) + ("perfusion_index",)
-MAX30102_MIN_CLIP_SPAN_V = 0.001   # a clip lane flatter than this carries no pulse: the LED holds the preset DC
+MAX30102_MIN_CLIP_SPAN = 1e-4   # relative modulation (2nd-98th percentile) below this: no pulse, the LEDs hold the preset DC
 
 
 class SignalEngine:
@@ -157,12 +159,12 @@ class SignalEngine:
         # amplitude parameter is held when PI changes.
         self.ac_dc_locked = False
 
-        # MAX30102 mode: RED-only on/off output with the preset amplitude (set_max30102_mode).
+        # MAX30102 mode: on/off output of both LEDs with the preset amplitude (set_max30102_mode)
         self._max30102 = False
         self._max30102_saved = None
         self._max30102_writes = 0
         self._max30102_clipped = 0
-        self._clip_span = None   # (clip, lane, low V, high V) of the clip playing in MAX30102 mode
+        self._clip_map = None   # (clip, lane, low V, high V) of the clip playing in MAX30102 mode
         self._rx_paused = False        # the MAX30102 output paused the OPT101 acquisition
         self._flick_ticker = None      # schedule of the in-thread writer (dry run)
 
@@ -222,7 +224,7 @@ class SignalEngine:
                 self._clip_tick = 0
                 self._cal_time = 0.0
                 if waveform_clip is not None and self._max30102:   # sorts the clip once, before the 100 Hz ticks
-                    self._clip_span = (waveform_clip, *pulse_span(waveform_clip))
+                    self._clip_map = (waveform_clip, modulation_map(waveform_clip))
                 self.ppg_params.condition = condition
                 self.ppg_model.set_parameters(self.ppg_params)
                 self.ppg_model.reset()
@@ -231,7 +233,7 @@ class SignalEngine:
                 ir, red = waveform_clip.at(0)
                 if self._max30102:
                     with self._model_lock:
-                        red = self._max30102_clip_level(ir, red)
+                        ir, red = self._max30102_clip_levels(ir, red)
                 self._prev_ir = self._curr_ir = dac_voltage_to_code(ir)
                 self._prev_red = self._curr_red = dac_voltage_to_code(red)
 
@@ -352,8 +354,9 @@ class SignalEngine:
                     return
                 ir_v, red_v = self._waveform_clip.at(stamp)
                 disp_ir, disp_red = ir_v, red_v
-                if self._max30102:   # the clip's pulse at the preset DC/AC on the RED on-level
-                    red_v = disp_red = self._max30102_clip_level(ir_v, red_v)
+                if self._max30102:   # the clip's pulse at the preset DC/AC on both on-levels
+                    ir_v, red_v = self._max30102_clip_levels(ir_v, red_v)
+                    disp_ir, disp_red = ir_v, red_v
                 self._clip_tick += 1
             elif self._calibration is None:
                 ir_v, red_v, disp_ir, disp_red = self.ppg_model.generate_both_samples(MODEL_DT_PPG)
@@ -426,9 +429,10 @@ class SignalEngine:
     def _dac_loop(self):
         """DAC thread — drains the ring to the MCP4725 pair at FS_TIMER_HZ.
 
-        In MAX30102 mode (Classic, Model and Recording clips; not the calibration output) the ring sets the RED on-level at FS_TIMER_HZ and a flicker
-        writer (hw/max30102_flicker.py) writes RED at MAX30102_WRITE_HZ alternating 0 and that level; IR is
-        held at 0 and the OPT101 acquisition is paused, its I2C reads would make the write times irregular."""
+        In MAX30102 mode (Classic, Model and Recording clips; not the calibration output) the ring sets the on-level of
+        each LED at FS_TIMER_HZ and one flicker writer per LED (hw/max30102_flicker.py) writes its DAC at
+        MAX30102_WRITE_HZ alternating 0 and that level; the OPT101 acquisition is paused, its I2C reads would make
+        the write times irregular."""
         ticker = ticker_for(1.0 / FS_TIMER_HZ, time.perf_counter())
         peak = dac_voltage_to_code(MAX30102_PEAK_MAX_MV / 1000.0)
         writer = None
@@ -451,9 +455,11 @@ class SignalEngine:
                     if sample is None:
                         break
                     if writer is not None:
+                        if sample[0] > peak:
+                            self._max30102_clipped += 1
                         if sample[1] > peak:
                             self._max30102_clipped += 1
-                        writer.set_level(min(sample[1], peak))
+                        writer.set_levels(min(sample[0], peak), min(sample[1], peak))
                     else:
                         self.dac_manager.set_values(sample[0], sample[1])
 
@@ -473,7 +479,7 @@ class SignalEngine:
             self.dac_manager.set_values(DAC_IDLE_VALUE, DAC_IDLE_VALUE)
 
     def _flicker_start(self, peak):
-        """Begin the MAX30102 output: IR to 0, OPT101 reads paused, RED writer started."""
+        """Begin the MAX30102 output: both DACs to 0, OPT101 reads paused, one writer per LED started."""
         self.dac_manager.set_values(DAC_IDLE_VALUE, DAC_IDLE_VALUE)
         self._rx_paused = False
         try:
@@ -487,13 +493,25 @@ class SignalEngine:
         if DRY_RUN or not self.dac_manager.is_ready:
             self._flick_ticker = FixedRateTicker(1.0 / MAX30102_WRITE_HZ, time.perf_counter())
             return ThreadFlicker(self.dac_manager, MAX30102_WRITE_HZ, peak, self._flick_ticker)
-        writer = FlickerProcess(I2C_BUS, DAC_ADDR_RED, MAX30102_WRITE_HZ, peak)
-        log.info(f"[SignalEngine] MAX30102 output: RED at {MAX30102_WRITE_HZ} writes/s in its own process "
+        leds = os.environ.get("PPG_MAX30102_LEDS", "both").lower()   # bench check of light from the other LED
+        if leds not in ("both", "ir", "red"):
+            log.error(f"[SignalEngine] PPG_MAX30102_LEDS={leds!r} is not both, ir or red: using both")
+            leds = "both"
+        rate = MAX30102_WRITE_HZ
+        try:   # bench check of the toggle rate against the sensors' sample clocks
+            rate = float(os.environ.get("PPG_MAX30102_WRITE_HZ", MAX30102_WRITE_HZ))
+            if not 500.0 <= rate <= 2000.0:
+                raise ValueError(rate)
+        except ValueError:
+            log.error("[SignalEngine] PPG_MAX30102_WRITE_HZ must be 500-2000: using the default")
+            rate = MAX30102_WRITE_HZ
+        writer = FlickerPair.start(I2C_BUS, DAC_ADDR_IR, DAC_ADDR_RED, rate, peak, leds)
+        log.info(f"[SignalEngine] MAX30102 output: {leds.upper()} at {rate:g} writes/s per LED, one process for both "
                  f"({'native' if writer.native else 'Python'} writer)")
         return writer
 
     def _flicker_stop(self, writer):
-        """End the MAX30102 output: writer stopped, RED parked, OPT101 reads resumed. Returns None."""
+        """End the MAX30102 output: writers stopped, both LEDs parked, OPT101 reads resumed. Returns None."""
         if writer is None:
             return None
         writes, errors, status = writer.stop()
@@ -533,21 +551,29 @@ class SignalEngine:
         with self._model_lock:
             return self._clip_tick * MODEL_DT_PPG
 
-    def _max30102_clip_level(self, ir_v, red_v):
-        """With the model lock held: RED on-level (V) for a clip sample in MAX30102 mode.
+    def _max30102_clip_levels(self, ir_v, red_v):
+        """With the model lock held: (IR, RED) on-levels (V) for a clip sample in MAX30102 mode.
 
-        A Model or Recording clip carries its own DC/AC (the Model page sliders, or whatever was recorded). Its
-        pulse lane (pulse_span) is mapped linearly so its 2nd-98th percentile span runs from the preset DC to
-        DC + AC; the shape, beat timing and respiration of the clip are kept."""
+        A Model or Recording clip carries its own DC/AC (the Model page sliders, or whatever was recorded). Each lane
+        is turned into its relative modulation m = (v - mean) / mean and both lanes go onto the preset DC with one
+        gain, set so that the 2nd-98th percentile span of the larger modulation is the preset AC. The ratio of the two
+        modulations, which the ratio of ratios R is made of, is the clip's own; the shape, beat timing and respiration
+        are kept."""
         clip = self._waveform_clip
-        if self._clip_span is None or self._clip_span[0] is not clip:
-            self._clip_span = (clip, *pulse_span(clip))
-        _, lane, low, high = self._clip_span
-        if high - low < MAX30102_MIN_CLIP_SPAN_V:
-            return MAX30102_DC_MV / 1000.0
-        value = ir_v if lane == 1 else red_v
-        level = (MAX30102_DC_MV + (value - low) / (high - low) * MAX30102_AC_MV) / 1000.0
-        return max(0.0, min(DAC_FULLSCALE_V, level))
+        if self._clip_map is None or self._clip_map[0] is not clip:
+            self._clip_map = (clip, modulation_map(clip))
+        mapping = self._clip_map[1]
+        dc = MAX30102_DC_MV / 1000.0
+        if mapping is None or mapping[2] - mapping[1] < MAX30102_MIN_CLIP_SPAN:
+            return dc, dc
+        (mean_ir, mean_red), low, high = mapping
+        gain = MAX30102_AC_MV / 1000.0 / (high - low)
+        base = dc - gain * low
+        levels = []
+        for value, mean in ((ir_v, mean_ir), (red_v, mean_red)):
+            level = base + gain * (value - mean) / mean if mean > 0.0 else dc
+            levels.append(max(0.0, min(DAC_FULLSCALE_V, level)))
+        return levels[0], levels[1]
 
     # Model mutations and generation share one lock, so a tick sees complete settings.
     def _update_model(self, method, *args, **kwargs):
@@ -569,7 +595,7 @@ class SignalEngine:
         return self._max30102
 
     def set_max30102_mode(self, enabled) -> None:
-        """RED-only on/off output with the preset DC/AC for a MAX30102; HR, SpO2, RR and noise stay the user's.
+        """On/off output of both LEDs with the preset DC/AC for a MAX30102; HR, SpO2, RR and noise stay the user's.
 
         The amplitude settings in force before are kept and put back when the mode is switched off. While the
         mode is on, every parameter change (panel, phone) is followed by the preset again."""

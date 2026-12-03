@@ -117,15 +117,16 @@ DAC_FULLSCALE_MV = DAC_FULLSCALE_V * 1000.0    # 3280.0 mV (user-facing convenie
 # MAX30102 SENSOR MODE (Settings → MAX30102)
 # ============================================================================
 # A MAX30102 subtracts an ambient sample (its own LED off) from every LED sample,
-# so the steady or slowly varying simulator light cancels. In this mode only the
-# RED LED is driven, switched between 0 and the PPG level on every DAC write, and
-# the sensor's residual follows that level. IR is held at 0 V. Bench result
-# 23 Nov 2026 (ESP32-S3 + MAX30102, LEDs of the sensor off): HR 60/72/80/90/100/
-# 120 bpm read back within ~1 bpm at DC 600 / AC 300 mV
-# (firmware/esp32s3_max30102/bench/results/20261123-flicker). One red channel
-# carries no SpO2: the sensor's red and IR samples see the same light.
-MAX30102_DC_MV = 600.0          # preset DC of the RED channel in this mode
-MAX30102_AC_MV = 300.0          # preset AC (pulse height above DC)
+# so the steady or slowly varying simulator light cancels. In this mode both
+# LEDs are driven, each switched between 0 and its PPG level on every DAC write
+# (one writer process per LED), and the sensor's residual follows that level.
+# Bench result 23 Nov 2026 (ESP32-S3 + MAX30102, LEDs of the sensor off, RED
+# only then): HR 60/72/80/90/100/120 bpm read back within ~1 bpm at DC 600 /
+# AC 300 mV (firmware/esp32s3_max30102/bench/results/20261123-flicker). One
+# sensor sees both LEDs as one light; with one sensor in front of each LED the
+# red and IR channels are read apart and the SpO2 target sets the RED amplitude.
+MAX30102_DC_MV = 600.0          # preset DC of both LEDs in this mode
+MAX30102_AC_MV = 300.0          # preset IR AC (pulse height above DC); RED AC follows the SpO2 target
 MAX30102_PEAK_MAX_MV = 1000.0   # cap on the on-level (noise / respiration peaks)
 # Paced RED writes per second (toggle = half of it). The toggle must stay away from
 # multiples of the sensor sample rate, or the beat between them lands in the HR band.

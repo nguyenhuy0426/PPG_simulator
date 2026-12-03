@@ -20,6 +20,28 @@ def pulse_span(clip):
     return best
 
 
+def modulation_map(clip):
+    """((mean IR V, mean RED V), low, high) of the clip's relative modulation m = (v - mean) / mean, or None when
+    neither lane carries a pulse.
+
+    low/high are the 2nd-98th percentile of m on the lane whose span is the larger. The MAX30102 mode maps both
+    lanes with one gain (SignalEngine), so the ratio of the two relative modulations, which the ratio of ratios R
+    is made of, is the clip's own."""
+    means, best = [], None
+    for lane in (1, 2):
+        values = [row[lane] for row in clip.samples]
+        mean = sum(values)/len(values)
+        means.append(mean)
+        if mean <= 0.0:
+            continue
+        mod = sorted((v-mean)/mean for v in values)
+        k = int(SPAN_PERCENTILE*(len(mod)-1))
+        low, high = mod[k], mod[len(mod)-1-k]
+        if best is None or high-low > best[1]-best[0]:
+            best = (low, high)
+    return None if best is None else (tuple(means), *best)
+
+
 @dataclass(frozen=True)
 class WaveformClip:
     samples: tuple

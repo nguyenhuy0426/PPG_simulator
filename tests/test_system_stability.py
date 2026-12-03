@@ -146,7 +146,6 @@ def test_max30102_output_pauses_rx_and_hands_it_back(system, thread_errors):
         reads_during = system.adc.reads
         time.sleep(0.4)
         assert system.adc.reads == reads_during
-        assert engine.dac_manager.last_ir == DAC_IDLE_VALUE   # IR held at 0 in this mode
     finally:
         engine.stop_simulation()
         engine.set_max30102_mode(False)
@@ -159,8 +158,8 @@ def test_max30102_output_pauses_rx_and_hands_it_back(system, thread_errors):
 
 
 def test_max30102_switched_on_and_off_while_classic_runs_takes_effect_at_once(system, thread_errors):
-    """The Settings switch acts on a running output: on pauses the OPT101 reads and holds IR at 0, off gives IR
-    and the OPT101 reads back without a restart; calibration never runs the RED-only output."""
+    """The Settings switch acts on a running output: on pauses the OPT101 reads and flickers both LEDs, off gives the
+    normal IR + RED output and the OPT101 reads back without a restart; calibration never runs the flicker."""
     engine, rx = system.engine, system.rx
     engine.set_max30102_mode(False)
     assert rx.start()
@@ -170,11 +169,11 @@ def test_max30102_switched_on_and_off_while_classic_runs_takes_effect_at_once(sy
         assert rx.is_running and engine.dac_manager.last_ir != DAC_IDLE_VALUE
         engine.set_max30102_mode(True)
         time.sleep(0.5)
-        assert not rx.is_running and engine.dac_manager.last_ir == DAC_IDLE_VALUE
+        assert not rx.is_running
         engine.set_max30102_mode(False)
         time.sleep(0.5)
         assert rx.is_running and engine.dac_manager.last_ir != DAC_IDLE_VALUE
-        assert engine.get_stats()["max30102_writes"] > 0     # counted when the RED writer stops
+        assert engine.get_stats()["max30102_writes"] > 0     # counted when the writers stop
         before = rx.sample_count(ADC_CHANNEL_IR)
         time.sleep(0.3)
         assert rx.sample_count(ADC_CHANNEL_IR) > before

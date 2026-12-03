@@ -1,0 +1,641 @@
+{
+ "fs_sensor1": 99.95749677709308,
+ "fs_sensor2": 103.49357086699656,
+ "segments": [
+  {
+   "label": "start",
+   "cmd": {
+    "hr": 75,
+    "spo2": 99,
+    "record": true
+   },
+   "seconds": 27.1,
+   "tx": {
+    "generator": {
+     "spo2": 97.90400963835333,
+     "R": 0.4838396144658667,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 97.87516393228142,
+     "R": 0.4838396144658667,
+     "reason": "ok"
+    }
+   },
+   "rx": {
+    "generator": {
+     "spo2": 96.27670098606976,
+     "R": 0.5489319605572096,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 95.86055582075436,
+     "R": 0.5489319605572096,
+     "reason": "ok"
+    }
+   },
+   "hr_tx": {
+    "bpm": 75.00915752357396,
+    "reason": "ok"
+   },
+   "hr_estimator": {
+    "sensor1_red": {
+     "bpm": 74.05765607379867,
+     "reason": "ok"
+    },
+    "sensor2_ir": {
+     "bpm": 75.0490241529847,
+     "reason": "ok"
+    }
+   },
+   "hr_firmware": {
+    "sensor1_red": {
+     "reports": 27,
+     "ok": 0,
+     "hr_mean": null,
+     "hr_sd": null,
+     "lost": 0,
+     "i2c_err": 0
+    },
+    "sensor2_ir": {
+     "reports": 28,
+     "ok": 28,
+     "hr_mean": 72.56,
+     "hr_sd": 0.38,
+     "lost": 0,
+     "i2c_err": 0
+    }
+   }
+  },
+  {
+   "label": "spo2_95",
+   "cmd": {
+    "spo2": 95
+   },
+   "seconds": 27.2,
+   "tx": {
+    "generator": {
+     "spo2": 93.95916411734649,
+     "R": 0.6416334353061401,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 92.99144517727495,
+     "R": 0.6416334353061401,
+     "reason": "ok"
+    }
+   },
+   "rx": {
+    "generator": {
+     "spo2": 95.44353530360328,
+     "R": 0.5822585878558689,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 94.82909670586085,
+     "R": 0.5822585878558689,
+     "reason": "ok"
+    }
+   },
+   "hr_tx": {
+    "bpm": 74.73037305609004,
+    "reason": "ok"
+   },
+   "hr_estimator": {
+    "sensor1_red": {
+     "bpm": 74.32510789534936,
+     "reason": "ok"
+    },
+    "sensor2_ir": {
+     "bpm": 74.67514529550046,
+     "reason": "ok"
+    }
+   },
+   "hr_firmware": {
+    "sensor1_red": {
+     "reports": 28,
+     "ok": 11,
+     "hr_mean": 74.77,
+     "hr_sd": 0.44,
+     "lost": 0,
+     "i2c_err": 0
+    },
+    "sensor2_ir": {
+     "reports": 28,
+     "ok": 28,
+     "hr_mean": 72.45,
+     "hr_sd": 0.23,
+     "lost": 0,
+     "i2c_err": 0
+    }
+   }
+  },
+  {
+   "label": "spo2_90",
+   "cmd": {
+    "spo2": 90
+   },
+   "seconds": 27.2,
+   "tx": {
+    "generator": {
+     "spo2": 89.40795257063407,
+     "R": 0.8236818971746374,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 87.35704528244497,
+     "R": 0.8236818971746374,
+     "reason": "ok"
+    }
+   },
+   "rx": {
+    "generator": {
+     "spo2": 91.59211675336809,
+     "R": 0.7363153298652765,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 90.0610405406697,
+     "R": 0.7363153298652765,
+     "reason": "ok"
+    }
+   },
+   "hr_tx": {
+    "bpm": 74.99139267001041,
+    "reason": "ok"
+   },
+   "hr_estimator": {
+    "sensor1_red": {
+     "bpm": 74.78373761409232,
+     "reason": "ok"
+    },
+    "sensor2_ir": {
+     "bpm": 74.8254882496087,
+     "reason": "ok"
+    }
+   },
+   "hr_firmware": {
+    "sensor1_red": {
+     "reports": 27,
+     "ok": 27,
+     "hr_mean": 75.57,
+     "hr_sd": 0.67,
+     "lost": 0,
+     "i2c_err": 0
+    },
+    "sensor2_ir": {
+     "reports": 28,
+     "ok": 28,
+     "hr_mean": 72.45,
+     "hr_sd": 0.21,
+     "lost": 0,
+     "i2c_err": 0
+    }
+   }
+  },
+  {
+   "label": "spo2_85",
+   "cmd": {
+    "spo2": 85
+   },
+   "seconds": 27.3,
+   "tx": {
+    "generator": {
+     "spo2": 85.0,
+     "R": 1.0,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 81.89999999999999,
+     "R": 1.0,
+     "reason": "ok"
+    }
+   },
+   "rx": {
+    "generator": {
+     "spo2": 87.52899286911457,
+     "R": 0.898840285235417,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 85.03089317196384,
+     "R": 0.898840285235417,
+     "reason": "ok"
+    }
+   },
+   "hr_tx": {
+    "bpm": 75.06112078507353,
+    "reason": "ok"
+   },
+   "hr_estimator": {
+    "sensor1_red": {
+     "bpm": 75.0772632886794,
+     "reason": "ok"
+    },
+    "sensor2_ir": {
+     "bpm": 74.99855454071674,
+     "reason": "ok"
+    }
+   },
+   "hr_firmware": {
+    "sensor1_red": {
+     "reports": 27,
+     "ok": 27,
+     "hr_mean": 75.33,
+     "hr_sd": 0.32,
+     "lost": 0,
+     "i2c_err": 0
+    },
+    "sensor2_ir": {
+     "reports": 28,
+     "ok": 28,
+     "hr_mean": 72.69,
+     "hr_sd": 0.2,
+     "lost": 0,
+     "i2c_err": 0
+    }
+   }
+  },
+  {
+   "label": "spo2_90",
+   "cmd": {
+    "spo2": 90
+   },
+   "seconds": 27.1,
+   "tx": {
+    "generator": {
+     "spo2": 89.40666738278755,
+     "R": 0.8237333046884983,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 87.35545421989097,
+     "R": 0.8237333046884983,
+     "reason": "ok"
+    }
+   },
+   "rx": {
+    "generator": {
+     "spo2": 90.44254883193224,
+     "R": 0.7822980467227104,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 88.63787545393211,
+     "R": 0.7822980467227104,
+     "reason": "ok"
+    }
+   },
+   "hr_tx": {
+    "bpm": 74.87609079478936,
+    "reason": "ok"
+   },
+   "hr_estimator": {
+    "sensor1_red": {
+     "bpm": 74.49153080984593,
+     "reason": "ok"
+    },
+    "sensor2_ir": {
+     "bpm": 74.77474138391656,
+     "reason": "ok"
+    }
+   },
+   "hr_firmware": {
+    "sensor1_red": {
+     "reports": 27,
+     "ok": 27,
+     "hr_mean": 74.94,
+     "hr_sd": 0.56,
+     "lost": 0,
+     "i2c_err": 0
+    },
+    "sensor2_ir": {
+     "reports": 28,
+     "ok": 28,
+     "hr_mean": 72.45,
+     "hr_sd": 0.36,
+     "lost": 0,
+     "i2c_err": 0
+    }
+   }
+  },
+  {
+   "label": "spo2_95",
+   "cmd": {
+    "spo2": 95
+   },
+   "seconds": 27.3,
+   "tx": {
+    "generator": {
+     "spo2": 93.96016257148757,
+     "R": 0.6415934971404972,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 92.99268126350161,
+     "R": 0.6415934971404972,
+     "reason": "ok"
+    }
+   },
+   "rx": {
+    "generator": {
+     "spo2": 94.93781680332201,
+     "R": 0.6024873278671194,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 94.20301720251265,
+     "R": 0.6024873278671194,
+     "reason": "ok"
+    }
+   },
+   "hr_tx": {
+    "bpm": 75.0645188237582,
+    "reason": "ok"
+   },
+   "hr_estimator": {
+    "sensor1_red": {
+     "bpm": 74.49362527734465,
+     "reason": "ok"
+    },
+    "sensor2_ir": {
+     "bpm": 75.04249044076582,
+     "reason": "ok"
+    }
+   },
+   "hr_firmware": {
+    "sensor1_red": {
+     "reports": 27,
+     "ok": 19,
+     "hr_mean": 74.55,
+     "hr_sd": 0.37,
+     "lost": 0,
+     "i2c_err": 0
+    },
+    "sensor2_ir": {
+     "reports": 28,
+     "ok": 28,
+     "hr_mean": 72.44,
+     "hr_sd": 0.31,
+     "lost": 0,
+     "i2c_err": 0
+    }
+   }
+  },
+  {
+   "label": "spo2_99",
+   "cmd": {
+    "spo2": 99
+   },
+   "seconds": 27.1,
+   "tx": {
+    "generator": {
+     "spo2": 97.91533885671082,
+     "R": 0.48338644573156714,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 97.889189504608,
+     "R": 0.48338644573156714,
+     "reason": "ok"
+    }
+   },
+   "rx": {
+    "generator": {
+     "spo2": 96.90453135356587,
+     "R": 0.5238187458573652,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 96.63780981571455,
+     "R": 0.5238187458573652,
+     "reason": "ok"
+    }
+   },
+   "hr_tx": {
+    "bpm": 75.21417176780376,
+    "reason": "ok"
+   },
+   "hr_estimator": {
+    "sensor1_red": {
+     "bpm": 74.9345377653583,
+     "reason": "ok"
+    },
+    "sensor2_ir": {
+     "bpm": 75.12867975077923,
+     "reason": "ok"
+    }
+   },
+   "hr_firmware": {
+    "sensor1_red": {
+     "reports": 27,
+     "ok": 0,
+     "hr_mean": null,
+     "hr_sd": null,
+     "lost": 0,
+     "i2c_err": 0
+    },
+    "sensor2_ir": {
+     "reports": 28,
+     "ok": 28,
+     "hr_mean": 72.89,
+     "hr_sd": 0.41,
+     "lost": 0,
+     "i2c_err": 0
+    }
+   }
+  },
+  {
+   "label": "hr_60",
+   "cmd": {
+    "spo2": 98,
+    "hr": 60
+   },
+   "seconds": 22.2,
+   "tx": {
+    "generator": {
+     "spo2": 96.85623824822109,
+     "R": 0.5257504700711563,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 96.57802295129771,
+     "R": 0.5257504700711563,
+     "reason": "ok"
+    }
+   },
+   "rx": {
+    "generator": {
+     "spo2": 95.99566419532843,
+     "R": 0.560173432186863,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 95.51263227381659,
+     "R": 0.560173432186863,
+     "reason": "ok"
+    }
+   },
+   "hr_tx": {
+    "bpm": 60.12340284788709,
+    "reason": "ok"
+   },
+   "hr_estimator": {
+    "sensor1_red": {
+     "bpm": 59.93673727030169,
+     "reason": "ok"
+    },
+    "sensor2_ir": {
+     "bpm": 59.98248039563561,
+     "reason": "ok"
+    }
+   },
+   "hr_firmware": {
+    "sensor1_red": {
+     "reports": 23,
+     "ok": 1,
+     "hr_mean": 61.0,
+     "hr_sd": null,
+     "lost": 0,
+     "i2c_err": 0
+    },
+    "sensor2_ir": {
+     "reports": 23,
+     "ok": 23,
+     "hr_mean": 58.14,
+     "hr_sd": 0.28,
+     "lost": 0,
+     "i2c_err": 0
+    }
+   }
+  },
+  {
+   "label": "hr_90",
+   "cmd": {
+    "spo2": 98,
+    "hr": 90
+   },
+   "seconds": 22.2,
+   "tx": {
+    "generator": {
+     "spo2": 96.95040028990876,
+     "R": 0.5219839884036497,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 96.69459555890704,
+     "R": 0.5219839884036497,
+     "reason": "ok"
+    }
+   },
+   "rx": {
+    "generator": {
+     "spo2": null,
+     "R": null,
+     "reason": "mismatch"
+    },
+    "optical": {
+     "spo2": null,
+     "R": null,
+     "reason": "mismatch"
+    }
+   },
+   "hr_tx": {
+    "bpm": 89.83797394435996,
+    "reason": "ok"
+   },
+   "hr_estimator": {
+    "sensor1_red": {
+     "bpm": 89.55799757033536,
+     "reason": "ok"
+    },
+    "sensor2_ir": {
+     "bpm": 89.69178410946915,
+     "reason": "ok"
+    }
+   },
+   "hr_firmware": {
+    "sensor1_red": {
+     "reports": 22,
+     "ok": 4,
+     "hr_mean": 90.62,
+     "hr_sd": 0.13,
+     "lost": 0,
+     "i2c_err": 0
+    },
+    "sensor2_ir": {
+     "reports": 23,
+     "ok": 23,
+     "hr_mean": 87.04,
+     "hr_sd": 0.46,
+     "lost": 0,
+     "i2c_err": 0
+    }
+   }
+  },
+  {
+   "label": "hr_120",
+   "cmd": {
+    "spo2": 98,
+    "hr": 120
+   },
+   "seconds": 22.2,
+   "tx": {
+    "generator": {
+     "spo2": 97.0513574258068,
+     "R": 0.5179457029677283,
+     "reason": "ok"
+    },
+    "optical": {
+     "spo2": 96.8195804931488,
+     "R": 0.5179457029677283,
+     "reason": "ok"
+    }
+   },
+   "rx": {
+    "generator": {
+     "spo2": null,
+     "R": null,
+     "reason": "mismatch"
+    },
+    "optical": {
+     "spo2": null,
+     "R": null,
+     "reason": "mismatch"
+    }
+   },
+   "hr_tx": {
+    "bpm": 120.66552002205572,
+    "reason": "ok"
+   },
+   "hr_estimator": {
+    "sensor1_red": {
+     "bpm": null,
+     "reason": "unclear"
+    },
+    "sensor2_ir": {
+     "bpm": 121.08356893266907,
+     "reason": "ok"
+    }
+   },
+   "hr_firmware": {
+    "sensor1_red": {
+     "reports": 22,
+     "ok": 0,
+     "hr_mean": null,
+     "hr_sd": null,
+     "lost": 0,
+     "i2c_err": 0
+    },
+    "sensor2_ir": {
+     "reports": 23,
+     "ok": 23,
+     "hr_mean": 116.47,
+     "hr_sd": 0.5,
+     "lost": 0,
+     "i2c_err": 0
+    }
+   }
+  }
+ ]
+}
