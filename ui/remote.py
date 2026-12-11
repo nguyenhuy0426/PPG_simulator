@@ -14,7 +14,7 @@ from comm.logger import log
 from config import ADC_CHANNEL_IR, ADC_CHANNEL_RED, DRY_RUN, FIRMWARE_VERSION, FS_TIMER_HZ, MODEL_SAMPLE_RATE_PPG
 from hw.opt101_rx import OPT101Receiver, raw_to_millivolts
 
-PAGE_OF = {"beep": "Pathology", "gauss": "Pathology", "cal": "Calibration", "nn": "Neural", "rec": "Playback"}
+PAGE_OF = {"beep": "Pathology", "nn": "Neural", "rec": "Playback"}     # page request key -> the page it drives
 RX_PAIR_TOLERANCE_S = 0.03      # a RED sample this close to an IR sample is sent as its pair
 
 
@@ -81,26 +81,28 @@ class RemoteBridge:
 
     # ── phone -> Pi ──
     def apply(self, request):
-        """One queued page request. The page it addresses is shown first: Calibration and the Neural playback
-        stop when their page is left, and their state only updates while the page is on screen."""
+        """One queued page request. The page it addresses is shown first: the Neural playback stops when its
+        page is left, and a page's state only updates while it is on screen. A page this build does not have is
+        skipped (logged), never raised into the Tk tick."""
         app = self.app
         view = request.get("view")
         page = VIEWS.get(view) if view else next((PAGE_OF[k] for k in request if k in PAGE_OF), None)
-        if page is not None:
+        if page is not None and page in app.frames:
             try:
                 app._show_frame(page)
             except Exception:
                 log.exception(f"[Remote] could not show {page}")
-        for key in ("beep", "gauss", "cal", "nn", "rec"):
+        for key, page_key in PAGE_OF.items():
             if key not in request:
                 continue
-            frame = app.frames[PAGE_OF[key]]
+            frame = app.frames.get(page_key)
+            if frame is None:
+                log.warning(f"[Remote] '{key}' request for missing page {page_key} ignored")
+                continue
             try:
                 if key == "beep":
                     if bool(request["beep"]) != bool(frame.beeper.enabled):
                         frame.toggle_beep()
-                elif key == "gauss":
-                    frame.select_gaussian()
                 else:
                     frame.remote_apply(request[key])
             except Exception:
@@ -116,10 +118,7 @@ class RemoteBridge:
         name = next((key for key, f in self.app.frames.items() if f is frame), None)
         if hasattr(frame, "remote_tx_rows"):        # Recordings and Neural draw more than the DAC history
             return frame.remote_tx_rows()
-        live = {"Pathology": bool(engine._running),
-                "Calibration": bool(engine.is_calibrating or getattr(frame, "_spo2_run", None) is not None)
-                }.get(name, False)
-        if not live:
+        if name != "Pathology" or not engine._running:
             return []
         return [(t, ir * 1000.0, red * 1000.0) for t, ir, red in engine.get_display_history()]
 

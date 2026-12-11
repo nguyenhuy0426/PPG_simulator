@@ -103,7 +103,7 @@ class NeuralPageApftTest(unittest.TestCase):
 
     def select_apft(self, lo=70, hi=80):
         page = self.page
-        page.mode = "Gaussian (fitted)"
+        page.mode = "Real reference"
         page.hr_min_slider.set(lo)
         page.hr_max_slider.set(hi)
         page.adjust("hr_max")
@@ -134,7 +134,7 @@ class NeuralPageApftTest(unittest.TestCase):
         self.assertTrue(page.hr_min_slider.grid_info() and page.hr_max_slider.grid_info())
         self.assertEqual((page.hr_min_slider.minimum, page.hr_max_slider.maximum), (60.0, 100.0))
         page._process, page._busy = None, False
-        page.change_mode(self.neural_frame.COPY["vi"]["fitted"])
+        page.change_mode(self.neural_frame.COPY["vi"]["real"])
         self.assertTrue(page.hr_slider.grid_info())
         self.assertFalse(page.hr_min_slider.grid_info())
 

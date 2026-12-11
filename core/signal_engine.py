@@ -20,7 +20,7 @@ from config import (
     SIGNAL_BUFFER_SIZE, DAC_IDLE_VALUE, FS_TIMER_HZ, DAC_FULLSCALE_V, DRY_RUN, I2C_BUS, DAC_ADDR_RED, DAC_ADDR_IR,
     MAX30102_DC_MV, MAX30102_AC_MV, MAX30102_PEAK_MAX_MV, MAX30102_WRITE_HZ,
 )
-from models.ppg_model import PPGModel, PPGParameters, COND_NORMAL, CONDITION_NAMES, POLARITY_ABOVE_DC
+from models.ppg_model import PPGModel, PPGParameters, COND_NORMAL, CONDITION_NAMES, POLARITY_ABOVE_DC, SELECTABLE_CONDITIONS
 from hw.dac_manager import DACManager
 from hw.max30102_flicker import FlickerPair, ThreadFlicker
 from core.waveform_clip import modulation_map
@@ -186,7 +186,10 @@ class SignalEngine:
         return True
 
     def start_simulation(self, condition: int = COND_NORMAL, *, calibration=None, waveform_clip=None) -> bool:
-        """Start PPG simulation with the given condition."""
+        """Start PPG simulation with the given condition (Normal when it is not one this build offers)."""
+        if condition not in SELECTABLE_CONDITIONS:
+            log.warning(f"[SignalEngine] condition {condition!r} is not offered in this build; starting Normal")
+            condition = COND_NORMAL
         if waveform_clip is not None:
             waveform_clip.validate()
             if calibration is not None:
@@ -706,6 +709,8 @@ class SignalEngine:
         self._update_model("set_dicrotic_notch", value)
 
     def change_condition(self, condition):
+        if condition not in SELECTABLE_CONDITIONS:
+            raise ValueError(f"Condition {condition!r} is not offered in this build (Normal only)")
         with self._model_lock:
             self.ppg_params.condition = condition
             self.ppg_model.set_parameters(self.ppg_params)

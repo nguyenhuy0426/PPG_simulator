@@ -59,7 +59,7 @@ def main():
             monitor.toggle_recording()
             before = config_from_ppg_params(engine.ppg_params)
             beat_count = engine.get_beat_count()
-            for page in ("Calibration", "Playback", "Pathology"):
+            for page in ("Playback", "Neural", "Pathology"):
                 app._show_frame(page)
                 pump(.2)
                 assert config_from_ppg_params(engine.ppg_params) == before
@@ -82,8 +82,6 @@ def main():
             monitor.on_show()
             pump(8.2)
             screenshot("monitor-1280.png")
-            app.select_calibration()
-            screenshot("calibration-1280.png")
             app.select_advanced()
             advanced = app.signal_setup_panel
             screenshot("setup-1280.png")
@@ -108,12 +106,9 @@ def main():
                 pass
             assert config_from_ppg_params(engine.ppg_params) == before
             app.close_signal_setup()
-            app.select_calibration()
-            calibration = app.frames["Calibration"]
-            calibration.toggle()
+            assert "Calibration" not in app.frames          # hidden in this build
+            monitor.toggle_simulation()                     # Stop parks both DACs at 0
             pump(.3)
-            assert engine.is_calibrating
-            app.select_pathology()
             assert not engine._running
             assert engine.dac_manager.last_ir == engine.dac_manager.last_red == 0
             monitor.toggle_simulation()
@@ -134,7 +129,7 @@ def main():
             app.select_advanced()
             screenshot("setup-1024.png")
             app.close_signal_setup()
-        print("PASS: navigation, parameter entry, non-numeric input refused, recording across pages, playback, calibration, 1024x600 metrics")
+        print("PASS: navigation, parameter entry, non-numeric input refused, recording across pages, playback, 1024x600 metrics")
     finally:
         app.on_closing()
         engine.shutdown()

@@ -14,7 +14,7 @@ import unittest
 from config import DRY_RUN
 
 HAS_DISPLAY = bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
-PAGES = ("Pathology", "Calibration", "Playback", "Neural")
+PAGES = ("Pathology", "Playback", "Neural")
 
 
 def _pump(app, seconds):
@@ -103,13 +103,13 @@ class TestPageWarmup(unittest.TestCase):
 
     def test_opening_a_page_the_warm_up_is_laying_out_shows_it_on_top_and_keeps_it(self):
         app = self._app(warmup=True)
-        target = app.frames["Calibration"]
-        self.assertTrue(_pump_until(app, lambda: target.winfo_manager() == "grid", 20), "Calibration never warmed")
-        app._show_frame("Calibration")                      # while the warm-up step is still running
+        target = app.frames["Playback"]
+        self.assertTrue(_pump_until(app, lambda: target.winfo_manager() == "grid", 20), "Playback never warmed")
+        app._show_frame("Playback")                         # while the warm-up step is still running
         self.assertTrue(_pump_until(app, lambda: app.warmup.done, 60))
         self.assertIs(app.active_frame, target)
         self.assertEqual(target.winfo_manager(), "grid")    # the step's end did not remove the page on show
-        self.assertEqual([n for n in PAGES if app.frames[n].winfo_manager() == "grid"], ["Calibration"])
+        self.assertEqual([n for n in PAGES if app.frames[n].winfo_manager() == "grid"], ["Playback"])
 
     def test_opening_settings_while_it_is_mapped_off_screen_shows_it_normally(self):
         app = self._app(warmup=True)

@@ -11,8 +11,8 @@ Re-implements the historical comm/ble_server.py surface using `bless` 0.3.0
     STREAM   ...def4   Pi  -> app  v3: TX/RX samples of the page on screen, ~10 Hz
     UI       ...def5   Pi  -> app  v3: page state as JSON parts (+ readable)
 
-Protocol v3 (comm/ble_remote.py) adds page commands ("view", "cal", "nn", "rec",
-"beep", "gauss"), queued here and applied by the Tk app on its own thread.
+Protocol v3 (comm/ble_remote.py) adds page commands ("view", "nn", "rec", "beep"),
+queued here and applied by the Tk app on its own thread.
 
 Protocol v2 command keys additionally drive simulation run state, CSV
 recording and CSV playback ("run", "record", "pb", "pb_file"); the status
@@ -192,6 +192,7 @@ class BLECommandHandler:
         key applies inside its own guard, so one raising value is logged and
         skipped — it can never abort the remaining keys of the same command.
         """
+        from models.ppg_model import SELECTABLE_CONDITIONS
         from models.limits import (
             AC_LEVEL_MV,
             DC_LEVEL_MV,
@@ -230,6 +231,9 @@ class BLECommandHandler:
         if "condition" in obj:
             def apply_condition():
                 v = max(0, min(5, _to_int(obj["condition"], 0)))
+                if v not in SELECTABLE_CONDITIONS:      # the Pi offers Normal only; the status echo says so
+                    log.info(f"[BLE] condition {v} is not offered in this build; kept Normal")
+                    return
                 self.engine.change_condition(v)
                 applied["condition"] = v
             guarded("condition", apply_condition)

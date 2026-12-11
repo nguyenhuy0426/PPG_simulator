@@ -12,10 +12,10 @@ from tkinter import filedialog
 
 import customtkinter as ctk
 
-from core.neural_preview import export_preview, gaussian_preview, reference_preview, sequence_reference_preview, Preview
-from core.apft_preview import DEFAULT_APFT_BUNDLE
+from core.neural_preview import export_preview, Preview
 from core.apft_range import DEFAULT_RANGE, HR_LIMITS, MIN_WIDTH
-from core.sequence_worker import HR_MODELS, timeout_s
+from core.sequence_worker import timeout_s
+from core.waveform_sources import HR_NONE, HR_RANGE, SOURCE_BY_KEY, SOURCES
 from config import MAX30102_AC_MV, MAX30102_DC_MV
 from core.signal_engine import SignalEngine
 from core.waveform_clip import WaveformClip
@@ -28,13 +28,14 @@ from ui.touch_slider import TouchSlider
 from ui.trace_view import Lane, LaneView
 
 COPY = {
-    'vi': dict(title='PPG · Gaussian và chuỗi GAN', generate='Sinh đoạn mới',
+    'vi': dict(title='PPG · Tham chiếu real và chuỗi GAN', generate='Sinh đoạn mới',
                hr='Nhịp tim yêu cầu / bpm', hr_min='HR tối thiểu / bpm', hr_max='HR tối đa / bpm',
                dc='DC / mV', ac='AC IR / mV',
-               fitted='Gaussian đã fit', lsm='LSM-GAN · thăm dò', apft='APFT-GAN · ~1 phút',
+               lsm='LSM-GAN · thăm dò', apft='APFT-GAN · ~1 phút',
                with_notch='Có notch rõ', no_notch='Không có notch rõ',
                play='Phát LED · 30 s', source='Nguồn dạng sóng', seek='Vị trí', stop='Dừng đầu ra', export='Xuất CSV',
-               real='Tham chiếu real', tx='Tín hiệu phát TX', rx='Tín hiệu thu RX · OPT101',
+               real='Tham chiếu real', real_seq='Chuỗi real (train)', tx='Tín hiệu phát TX',
+               rx='Tín hiệu thu RX · OPT101',
                info='APFT nhận khoảng HR 60–100 bpm (đo lại từng đoạn); LSM không điều khiển HR. GAN không có điều khiển notch. A4 tắt; chưa đo SpO₂.',
                ready='Chưa phát · chọn nguồn, kéo slider rồi nhấn Phát LED.',
                busy='Đang sinh chuỗi trên CPU…', busy_timed='Đang sinh {name} trên CPU… {elapsed:.0f} s (~{typical} s mỗi lượt sinh, tối đa {limit} s)',
@@ -43,19 +44,20 @@ COPY = {
                timeout='{name} quá {limit} s, đã dừng tiến trình sinh.',
                apft_range_detail='APFT · seed {seed} · HR đo {hr:.1f} bpm, trong khoảng {lo:g}–{hi:g} · {tries} lần sinh · 40 Hz · checkpoint {step} · mô phỏng nghiên cứu; IR/RED chưa hiệu chuẩn.',
                range_miss='APFT: đã sinh {n} đoạn, không đoạn nào có HR trong {lo:g}–{hi:g} bpm (HR đo được {measured}). Nới rộng khoảng hoặc nhấn Sinh đoạn mới.',
-               reference='Real: nhịp train đã xử lý, đổi thời gian và lặp; không phải cặp IR/RED đo thật.',
+               reference='Tham chiếu real: nhịp train đã xử lý, đổi thời gian theo HR và lặp lại; phát được ra LED. Không phải cặp IR/RED đo thật.',
                running='Đang phát {name} · {elapsed:.1f} / 30 s · A0: {rx}',
                max30102=' · Chế độ MAX30102: cả LED IR và RED, DC {dc:.0f} mV, AC tối đa {ac:.0f} mV (bỏ qua thanh DC/AC); OPT101 tạm dừng',
                saved='Đã lưu: {path}', stopped='Đầu ra đã dừng · DAC về 0 V.',
                save_rec='Lưu vào Recordings', saved_rec='Đã lưu vào Recordings: {name} (chỉ trên Pi, chưa lên DB)',
                sending='Đang gửi {name} về điện thoại ({n} gói)…', sent='Đã chuyển xong CSV cho điện thoại.'),
-    'en': dict(title='PPG · Gaussian and GAN sequences', generate='New sequence',
+    'en': dict(title='PPG · Real reference and GAN sequences', generate='New sequence',
                hr='Requested heart rate / bpm', hr_min='HR min / bpm', hr_max='HR max / bpm',
                dc='DC / mV', ac='IR AC / mV',
-               fitted='Fitted Gaussian', lsm='LSM-GAN · exploratory', apft='APFT-GAN · ~1 min',
+               lsm='LSM-GAN · exploratory', apft='APFT-GAN · ~1 min',
                with_notch='Visible notch', no_notch='No visible notch',
                play='Play LED · 30 s', source='Waveform source', seek='Position', stop='Stop output', export='Export CSV',
-               real='Real reference', tx='TX output signal', rx='RX received signal · OPT101',
+               real='Real reference', real_seq='Real sequence (train)', tx='TX output signal',
+               rx='RX received signal · OPT101',
                info='APFT takes an HR range of 60–100 bpm (each window measured); LSM has no HR control. GAN has no notch control. A4 off; no measured SpO₂.',
                ready='Idle · choose source, adjust sliders, then press Play LED.',
                busy='Generating sequence on CPU…', busy_timed='Generating {name} on CPU… {elapsed:.0f} s (~{typical} s per generation round, at most {limit} s)',
@@ -64,20 +66,15 @@ COPY = {
                timeout='{name} took longer than {limit} s; the generator process was stopped.',
                apft_range_detail='APFT · seed {seed} · measured HR {hr:.1f} bpm, inside {lo:g}–{hi:g} · {tries} generated · 40 Hz · checkpoint {step} · research simulation; IR/RED not calibrated.',
                range_miss='APFT: {n} windows generated, none with HR in {lo:g}–{hi:g} bpm (measured HR {measured}). Widen the range or press New sequence.',
-               reference='Real: processed train pulse, retimed and repeated; not a measured IR/RED pair.',
+               reference='Real reference: processed train pulse, retimed to the HR and repeated; plays on the LEDs. Not a measured IR/RED pair.',
                running='Playing {name} · {elapsed:.1f} / 30 s · A0: {rx}',
                max30102=' · MAX30102 mode: IR and RED LEDs, DC {dc:.0f} mV, AC up to {ac:.0f} mV (DC/AC sliders not used); OPT101 paused',
                saved='Saved: {path}', stopped='Output stopped · DAC parked at 0 V.',
                save_rec='Save to Recordings', saved_rec='Saved to Recordings: {name} (on the Pi only, not in the DB)',
                sending='Sending {name} to the phone ({n} parts)…', sent='CSV handed to the phone.'),
 }
-GAN_MODES = ('LSM-GAN', 'APFT-GAN')
 DATASET_DIR = Path(__file__).resolve().parents[2] / 'dataset'   # the Recordings page lists this folder
 TRANSFER_TTL_S = 120.0       # a CSV for the phone is offered this long when the phone never acknowledges it
-MODE_KEYS = {'LSM-GAN': 'lsm', 'APFT-GAN': 'apft'}
-REFERENCE_BUNDLES = {'APFT-GAN': DEFAULT_APFT_BUNDLE}
-RANGE_MODE = 'APFT-GAN'          # takes an HR min-max range; the worker keeps only a window measured inside it
-TYPICAL_S = {'APFT-GAN': 60}     # Pi 4: ~10 s load + ~46 s per window (core/apft_fast.py)
 # One torch/BLAS thread per worker: the GUI process needs the other cores (on the Pi 4, 4 threads made APFT slower).
 WORKER_ENV = {'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1'}
 
@@ -87,13 +84,14 @@ class NeuralFrame(ctk.CTkFrame):
         super().__init__(master, **kwargs)
         self.language = getattr(master, 'language', 'en')
         self.engine, self.rx = SignalEngine.get_instance(), OPT101Receiver.get_instance()
-        self.mode, self.profile = 'Gaussian (fitted)', 'With notch'
+        # The source in the menu (core/waveform_sources.py) decides how its window is made, drawn and described.
+        self.source, self.profile = SOURCES[0], 'With notch'
         self.previews = {}
         self._process = None
         self._stdout = self._stderr = None
         self._busy, self._was_playing, self._pending = False, False, None
         self._own_clip = None      # the clip this page put on the LEDs (see _playing)
-        self._busy_mode = None
+        self._busy_source = None   # the source whose window the worker is generating
         self._last_live_render = 0.0
         u = T.ui
         self.grid_columnconfigure(0, weight=1)
@@ -125,8 +123,8 @@ class NeuralFrame(ctk.CTkFrame):
         plots.grid(row=3,column=0,sticky='nsew')
         plots.grid_columnconfigure((0,1),weight=1,uniform='plots')
         plots.grid_rowconfigure(0,weight=1)
-        # TX on the left (generated lane over its reference lane), RX on the
-        # right: the same split as the Classic and Calibration pages.
+        # TX on the left (the window, over its reference lane for a GAN), RX on
+        # the right: the same split as the Classic page.
         tx, self.left_label, tx_tools = K.section(plots)
         tx.grid(row=0,column=0,sticky='nsew',padx=(0,u(4)))
         # Seek lives in the TX card header and Play/Export in the page header, as on the other pages:
@@ -139,8 +137,8 @@ class NeuralFrame(ctk.CTkFrame):
         self.seek.set(0)
         self.seek.pack(side='left')
         holder=K.plot_holder(tx)
-        # One view, two lanes (generated over real reference) on one time axis, like the RX panel:
-        # two separate views each needed their own axis and minimum height.
+        # One view, one lane per series (a GAN window over its real sequence) on one time axis, like the RX
+        # panel: two separate views each needed their own axis and minimum height.
         self.trace=LaneView(holder,height=120)
         self.trace.pack(fill='both',expand=True,padx=u(3),pady=u(3))
         rx, self.rx_title, _ = K.section(plots)
@@ -163,8 +161,17 @@ class NeuralFrame(ctk.CTkFrame):
         self.set_language(self.language)
         self.generate()
 
+    @property
+    def mode(self):
+        """The key of the selected source (the phone's nn.mode)."""
+        return self.source.key
+
+    @mode.setter
+    def mode(self,key):
+        self.source=SOURCE_BY_KEY[key]
+
     def _control_keys(self):
-        return ('hr_min','hr_max','dc','ac') if self.mode==RANGE_MODE else ('hr','dc','ac')
+        return ('hr_min','hr_max','dc','ac') if self.source.hr_control==HR_RANGE else ('hr','dc','ac')
 
     def _layout_controls(self):
         """APFT: HR min and HR max replace the single requested HR (four columns); other modes: three columns."""
@@ -211,7 +218,7 @@ class NeuralFrame(ctk.CTkFrame):
         self.export_btn.configure(text=t['export'])
         self.save_rec_btn.configure(text=t['save_rec'])
         self.info.configure(text=self._info_text())
-        self.mode_menu.configure(values=[t['fitted'],t['lsm'],t['apft']])
+        self.mode_menu.configure(values=[t[source.label_key] for source in SOURCES])
         self.mode_menu.set(self._mode_label())
         self._sync_profile_menu()
         self.left_label.configure(text=t['tx'])
@@ -221,8 +228,7 @@ class NeuralFrame(ctk.CTkFrame):
         self.render()
 
     def _mode_label(self):
-        t=COPY[self.language]
-        return t[MODE_KEYS.get(self.mode,'fitted')]
+        return COPY[self.language][self.source.label_key]
 
     def _info_text(self):
         return COPY[self.language]['info']
@@ -231,26 +237,28 @@ class NeuralFrame(ctk.CTkFrame):
         t=COPY[self.language]
         self.profile_menu.configure(values=[t['with_notch'],t['no_notch']])
         self.profile_menu.set(t['with_notch' if self.profile=='With notch' else 'no_notch'])
-        self.profile_menu.configure(state='disabled' if self.mode in GAN_MODES else 'normal')
+        self.profile_menu.configure(state='normal' if self.source.uses_profile else 'disabled')
 
     def _load_reference(self):
         try:
-            if self.mode=='LSM-GAN':
-                self.previews['Real sequence']=sequence_reference_preview()
-            elif self.mode in REFERENCE_BUNDLES:
-                self.previews['Real sequence']=sequence_reference_preview(REFERENCE_BUNDLES[self.mode])
+            reference=self.source.load_reference()
+            if reference is not None:
+                self.previews[self.source.reference_name]=reference
         except (OSError,ValueError,KeyError) as exc:
             self.status.configure(text=str(exc),text_color=T.ERROR)
+
+    def _hr_state(self):
+        return 'disabled' if self.source.hr_control==HR_NONE else 'normal'
 
     def change_mode(self,label):
         self._stop_owned_output()
         t=COPY[self.language]
-        self.mode={t[key]:mode for mode,key in MODE_KEYS.items()}.get(label,'Gaussian (fitted)')
+        self.source=next((source for source in SOURCES if t[source.label_key]==label),SOURCES[0])
         self.mode_menu.set(self._mode_label())
         self.info.configure(text=self._info_text())
         self._load_reference()
         self._layout_controls()
-        self._set_hr_controls('disabled' if self.mode=='LSM-GAN' else 'normal')
+        self._set_hr_controls(self._hr_state())
         self._sync_profile_menu()
         if self.mode in self.previews and not self._preview_matches(self.previews[self.mode]):
             self.previews.pop(self.mode)
@@ -265,12 +273,8 @@ class NeuralFrame(ctk.CTkFrame):
         self.generate()
 
     def _preview_matches(self,preview):
-        """A cached window still fits the controls: same requested HR or same HR range (APFT)."""
-        if self.mode==RANGE_MODE:
-            return (preview.provenance or {}).get('hr_range')==[float(v) for v in self.hr_range]
-        if self.mode in HR_MODELS:
-            return preview.hr_target==float(self.hr_slider.get())
-        return True
+        """A cached window still fits the controls (APFT: the same HR range)."""
+        return self.source.matches(preview,float(self.hr_slider.get()),self.hr_range)
 
     def _adjust_range(self,key):
         """Keep HR min + MIN_WIDTH <= HR max by moving the other end."""
@@ -290,42 +294,42 @@ class NeuralFrame(ctk.CTkFrame):
         self._stop_owned_output()
         if key in ('hr_min','hr_max'):
             self._adjust_range(key)
-        if key in ('hr','hr_min','hr_max') and self.mode in HR_MODELS and self.mode in self.previews \
+        if key in ('hr','hr_min','hr_max') and self.source.generated and self.mode in self.previews \
                 and not self._preview_matches(self.previews[self.mode]):
             self.previews.pop(self.mode,None)
         if self._pending is not None:
             self.after_cancel(self._pending)
-        # Only debounce cheap Gaussian rendering. GAN inference never runs on slider events.
+        # Only debounce the in-process window. GAN inference never runs on slider events.
         self._pending=self.after(120,self._apply_adjustment)
 
     def _apply_adjustment(self):
+        """Rebuild the window of an in-process source from the sliders (a GAN window stays); redraw."""
         self._pending=None
-        self.previews['Gaussian (fitted)']=gaussian_preview(float(self.hr_slider.get()),self.profile)
-        self.previews['Real reference']=reference_preview(float(self.hr_slider.get()),self.profile)
+        if not self.source.generated:
+            try:
+                self.previews[self.mode]=self.source.build(float(self.hr_slider.get()),self.profile)
+            except (OSError,ValueError,KeyError) as exc:
+                self.previews.pop(self.mode,None)
+                self.status.configure(text=str(exc),text_color=T.ERROR)
         self.render()
 
     def generate(self):
         self._stop_owned_output()
-        if self.mode not in GAN_MODES:
+        if not self.source.generated:
             self._apply_adjustment()
             return
         if self._busy:
             return
         self._busy=True
-        self._busy_mode=self.mode
-        if self.mode in HR_MODELS:
-            self._set_hr_controls('disabled')
+        self._busy_source=self.source
+        self._set_hr_controls('disabled')
         self.status.configure(text=COPY[self.language]['busy'],text_color=T.MUTED)
         self.generate_btn.configure(state='disabled')
         self.play_btn.configure(state='disabled')
         self._stdout, self._stderr = tempfile.TemporaryFile(), tempfile.TemporaryFile()
         self._started = time.monotonic()
         command=[sys.executable,'-m','core.sequence_worker',str(secrets.randbits(32))]
-        if self.mode==RANGE_MODE:
-            lo,hi=self.hr_range
-            command+=[self.mode,f'{(lo+hi)/2:g}','--hr-range',f'{lo:g}',f'{hi:g}']
-        elif self.mode in HR_MODELS:
-            command+=[self.mode,str(self.hr_slider.get())]
+        command+=self.source.worker_args(float(self.hr_slider.get()),self.hr_range)
         try:
             self._process = subprocess.Popen(
                 command,
@@ -348,7 +352,7 @@ class NeuralFrame(ctk.CTkFrame):
                     stream.close()
             self._process=None
             self._busy=False
-            self._set_hr_controls('disabled' if self.mode=='LSM-GAN' else 'normal')
+            self._set_hr_controls(self._hr_state())
             self.generate_btn.configure(state='normal')
             self.render()
         if error:
@@ -382,28 +386,22 @@ class NeuralFrame(ctk.CTkFrame):
             return None
 
     def _status_detail(self,preview):
-        t=COPY[self.language]
-        info=preview.provenance or {}
-        if self.mode=='APFT-GAN' and 'hr_range' in info:
-            return t['apft_range_detail'].format(seed=preview.seed,hr=info['hr_measured_bpm'],lo=info['hr_range'][0],
-                                                 hi=info['hr_range'][1],tries=len(info.get('tries',())),
-                                                 step=info.get('checkpoint_step','?'))
-        if self.mode=='APFT-GAN':
-            return t['apft_detail'].format(seed=preview.seed,hr=preview.hr_target,
-                                           step=(preview.provenance or {}).get('checkpoint_step','?'))
-        if self.mode=='LSM-GAN':
-            return t['detail'].format(seed=preview.seed)
-        return t['reference']
+        return self.source.describe(COPY[self.language],preview)
+
+    def _reference_preview(self):
+        name=self.source.reference_name
+        return self.previews.get(name) if name else None
 
     def _reference_rows(self):
-        ref=self.previews.get('Real sequence' if self.mode in GAN_MODES else 'Real reference')
+        ref=self._reference_preview()
         return WaveformClip.from_preview(ref,float(self.dc_slider.get()),float(self.ac_slider.get())).samples if ref else ()
 
     def _draw_tx(self,generated,reference):
-        """Rows (time_s, IR_V, ...): generated lane over its real reference lane, in mV."""
+        """Rows (time_s, IR_V, ...): the window, over the real sequence it is compared with (GAN), in mV."""
         t=COPY[self.language]
-        lanes=[Lane(self._mode_label(),T.IR,'mV',[(r[0],r[1]*1000) for r in generated]),
-               Lane(t['real'],T.PLOT_TEXT,'mV',[(r[0],r[1]*1000) for r in reference])]
+        lanes=[Lane(self._mode_label(),T.IR,'mV',[(r[0],r[1]*1000) for r in generated])]
+        if self.source.reference_name:
+            lanes.append(Lane(t['real_seq'],T.PLOT_TEXT,'mV',[(r[0],r[1]*1000) for r in reference]))
         ends=[rows[-1][0] for rows in (generated,reference) if rows]
         self.trace.update_lanes(lanes,end_s=max([self.trace.window_s]+ends) if ends else None)
 
@@ -475,7 +473,7 @@ class NeuralFrame(ctk.CTkFrame):
         from bisect import bisect_left
         if not self._playing():
             return []
-        preview=self.previews.get('Real sequence' if self.mode in GAN_MODES else 'Real reference')
+        preview=self._reference_preview()
         key=(id(preview),float(self.dc_slider.get()),float(self.ac_slider.get()))
         if getattr(self,'_ref_cache',(None,))[0]!=key:
             rows=self._reference_rows()
@@ -494,16 +492,16 @@ class NeuralFrame(ctk.CTkFrame):
         from comm.ble_remote import number
         t=COPY[self.language]
         mode=request.get('mode')
-        if mode in ('Gaussian (fitted)',)+GAN_MODES and mode!=self.mode:
-            self.change_mode(t[MODE_KEYS.get(mode,'fitted')])
+        if isinstance(mode,str) and mode in SOURCE_BY_KEY and mode!=self.mode:   # an unknown source is ignored
+            self.change_mode(t[SOURCE_BY_KEY[mode].label_key])
         profile=request.get('prof')
-        if profile in ('With notch','No notch') and profile!=self.profile and self.mode not in GAN_MODES:
+        if profile in ('With notch','No notch') and profile!=self.profile and self.source.uses_profile:
             self.change_profile(t['with_notch' if profile=='With notch' else 'no_notch'])
         for key,name in (('hr','hr'),('lo','hr_min'),('hi','hr_max'),('dc','dc'),('ac','ac')):
             value=number(request.get(key))
             if value is None:
                 continue
-            if name.startswith('hr') and (self._busy or self.mode=='LSM-GAN'):
+            if name.startswith('hr') and (self._busy or self.source.hr_control==HR_NONE):
                 continue            # disabled on the Pi too while a window is generated / for LSM
             getattr(self,name+'_slider').set(value)
             self.adjust(name)
@@ -532,18 +530,19 @@ class NeuralFrame(ctk.CTkFrame):
             if result is not None:
                 self._stderr.seek(0)
                 error=self._stderr.read().decode(errors='replace')[-1200:] if result else None
-                if result==2 and self._busy_mode==RANGE_MODE:
+                if result==2 and self._busy_source.hr_control==HR_RANGE:
                     error=self._range_miss_text() or error
                 self._finish_inference(error)
             else:
-                elapsed,limit=time.monotonic()-self._started,timeout_s(self._busy_mode)
+                busy=self._busy_source
+                elapsed,limit=time.monotonic()-self._started,timeout_s(busy.key)
                 if elapsed>limit:
                     self._process.kill()
                     self._process.wait(timeout=2)
-                    self._finish_inference(COPY[self.language]['timeout'].format(name=self._busy_mode,limit=limit))
-                elif self._busy_mode in TYPICAL_S:
+                    self._finish_inference(COPY[self.language]['timeout'].format(name=busy.key,limit=limit))
+                elif busy.typical_s is not None:
                     self.status.configure(text=COPY[self.language]['busy_timed'].format(
-                        name=self._busy_mode,elapsed=elapsed,typical=TYPICAL_S[self._busy_mode],limit=limit),
+                        name=busy.key,elapsed=elapsed,typical=busy.typical_s,limit=limit),
                         text_color=T.MUTED)
         self.rx_panel.periodic_update()
         playing=self._playing()

@@ -55,11 +55,21 @@ def test_start_simulation_preserves_dc_levels(engine):
 
 
 def test_start_simulation_applies_requested_condition(engine):
-    """The condition argument must still take effect."""
+    """The condition argument must still take effect (here over a condition left by an earlier run)."""
+    engine.ppg_params.condition = COND_ARRHYTHMIA      # e.g. a preset saved by a build with the pathology menu
+
+    engine.start_simulation(COND_NORMAL)
+
+    assert engine.ppg_params.condition == COND_NORMAL
+    assert engine.ppg_model.params.condition == COND_NORMAL
+
+
+def test_start_simulation_runs_normal_for_a_condition_this_build_does_not_offer(engine):
+    """The Pi offers Normal only (models.ppg_model.SELECTABLE_CONDITIONS): another condition starts Normal."""
     engine.start_simulation(COND_ARRHYTHMIA)
 
-    assert engine.ppg_params.condition == COND_ARRHYTHMIA
-    assert engine.ppg_model.params.condition == COND_ARRHYTHMIA
+    assert engine.ppg_params.condition == COND_NORMAL
+    assert engine.ppg_model.params.condition == COND_NORMAL
 
 
 @pytest.mark.parametrize("requested", [0.0, 0.05, 0.30, 0.80, 1.0])

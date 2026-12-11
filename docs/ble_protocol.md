@@ -335,11 +335,10 @@ characteristic returns the `page` part.
 
 | `k` | Fields |
 |---|---|
-| `page` | `v` page (`monitor`, `calibration`, `recordings`, `neural`), `lang`, `hw` (`hardware`/`dry_run`/`no_dac`), `st` [buffer, lost, clipped], `hz` [model, DAC], `ver` |
+| `page` | `v` page (`monitor`, `recordings`, `neural`), `lang`, `hw` (`hardware`/`dry_run`/`no_dac`), `st` [buffer, lost, clipped], `hz` [model, DAC], `ver` |
 | `tx` | `l` [[title, detail] per TX lane], `p` [placeholder, sub] |
 | `rxi`, `rxr` | IR / RED receiver lane: `t` title, `d` detail, `b`, `b2` badges (received rate, SpO₂, RR), `m`, `s` message when the lane has no samples |
 | `mon` | Monitor status line `dot`, `h`, `d`, `dk`; `beep`; `rm` (RED AC manual); `nb` Noise card badge: empty while the noise kind is proportional (the level acts), else the kind chosen in Settings, and the phone greys the Noise card out |
-| `cal`, `calst` | sliders `f`, `ir`, `red`, `sw`, `tol`; `run`, `sweep`; `dots` [[state, text] IR, RED]; `tr` sent range; status `s`, `c` |
 | `nn`, `nnst`, `nni`, `pv` | `mode`, `ml` mode label, `prof`, `hr`, `lo`, `hi`, `dc`, `ac`, `seek`, `busy`, `play`, `can`; status; page info; preview chunks `pv` (`id`, lane `l` of `n`, chunk `c` of `m`, `lo`/`hi` mV, `t` s, `v` 0–999) |
 | `nnx` | a Model window's CSV (`time_s,ir_v,red_v`) for the phone's Export CSV: `id` from the request, chunk `c` of `m`, text `d` (whole lines), file name `n` on chunk 0 only; each part ≤ 240 bytes; re-sent in the rotation until the phone sends `exp_ok` or 120 s pass |
 | `ls`, `rec` | recording names in chunks (`c` of `m`, `f`); `sel`, `play`, `pos`, `dur`, `m` recorded setpoints [hr, spo2, rr, pi, condition] (index 3 is sent empty: PI is no longer shown), `i` file info, `db` true when a database is configured |
@@ -347,18 +346,22 @@ characteristic returns the `page` part.
 
 **Commands** (on the Command characteristic, queued for the Tk thread, applied with
 the same methods as the Pi's own buttons and sliders; the addressed page is shown
-first, since Calibration and Neural playback stop when their page is left):
+first, since Neural playback stops when its page is left):
 
 ```json
-{"view":"calibration"}
-{"beep":false}   {"gauss":true}
-{"cal":{"f":1,"ir":500,"red":500,"sw":100,"tol":20,"run":true}}   {"cal":{"spo2":true}}
+{"view":"neural"}
+{"beep":false}
+{"nn":{"mode":"Real reference","prof":"With notch","hr":75,"play":true}}
 {"nn":{"mode":"APFT-GAN","lo":70,"hi":80,"dc":500,"ac":45,"gen":true}}   {"nn":{"play":true}}
 {"nn":{"save":true}}                     save the window to Recordings (dataset/, stays local)
 {"nn":{"exp":12345}}   {"nn":{"exp_ok":12345}}   send the window as "nnx" parts / the phone saved it
 {"rec":{"sel":"data_1.csv"}}   (play/pause/resume/stop stay on v2 "pb")
 {"rec":{"up":"data_1.csv"}}              Upload to DB, after the phone asked twice
 ```
+
+This build has no Calibration page, no 3-Gaussian button and no pathology menu: `{"view":"calibration"}`, `cal` and
+`gauss` are dropped, and a v1 `condition` other than 0 (Normal) is not applied (branch
+`archive/full-features-2026-12-11` keeps them). `nn.mode` is `Real reference`, `LSM-GAN` or `APFT-GAN`.
 
 `exp` is an integer id from 1 to 2³¹−1 chosen by the phone; it sends the window the page holds for the
 current mode, and nothing when there is none. `save` is ignored while a window is being generated. A window saved to Recordings holds its DAC codes at its native rate and its HR when it has

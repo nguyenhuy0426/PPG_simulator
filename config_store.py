@@ -21,8 +21,8 @@ from comm.logger import log
 # Phase 3 AC/DC/polarity defaults. Sourced from the model so there is a single
 # source of truth for the default per-channel DC and polarity. models.ppg_model
 # does not import config_store, so this module-level import introduces no cycle.
-from models.ppg_model import (DEFAULT_DC_BASELINE_V, DEFAULT_SPO2, POLARITY_ABOVE_DC, POLARITY_BELOW_DC,
-                              PPG_BASE_DICROTIC_DEPTH)
+from models.ppg_model import (COND_NORMAL, DEFAULT_DC_BASELINE_V, DEFAULT_SPO2, POLARITY_ABOVE_DC, POLARITY_BELOW_DC,
+                              PPG_BASE_DICROTIC_DEPTH, SELECTABLE_CONDITIONS)
 
 _DEFAULT_DC_MV = DEFAULT_DC_BASELINE_V * 1000.0    # 1500.0 mV
 
@@ -281,8 +281,8 @@ def apply_config_to_params(config: dict, params):
         params.apnea_enabled = False
     if max(params.dc_ir_mv, params.dc_red_mv) + params.output_dc_offset_mv > limits.DC_PLUS_OFFSET_MAX_MV:
         params.output_dc_offset_mv = 0.0
-    if params.condition not in range(6):
-        params.condition = 0
+    if params.condition not in SELECTABLE_CONDITIONS:      # also a preset saved by a build with the pathology menu
+        params.condition = COND_NORMAL
 
     # Check the noise tuple as a unit; e.g. sine with 0 Hz is invalid even
     # though each number is individually finite. Invalid stored tuples reset.

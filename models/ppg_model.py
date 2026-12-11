@@ -110,6 +110,10 @@ COND_VASOCONSTRICTION = 3
 COND_STRONG_PERFUSION = 4
 COND_VASODILATION     = 5
 COND_COUNT            = 6
+# The conditions the user can select in this build: the Classic page shows Normal only, and the engine, the
+# BLE "condition" key and config.json are held to it. The other presets stay in the model (tests, offline
+# tools); branch archive/full-features-2026-12-11 keeps the pathology menu that selects them.
+SELECTABLE_CONDITIONS = (COND_NORMAL,)
 
 CONDITION_NAMES = [
     "Normal", "Arrhythmia", "Weak Perf.",

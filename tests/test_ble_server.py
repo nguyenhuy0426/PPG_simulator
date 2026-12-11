@@ -140,13 +140,13 @@ def handler():
 def test_full_command_applies_everything(handler):
     cmd = {
         "hr": 120, "spo2": 95, "rr": 20, "pi": 5.5, "noise": 0.3,
-        "condition": 2, "ac_ir_mv": 60.0, "ac_red_mv": 70.0,
+        "condition": 0, "ac_ir_mv": 60.0, "ac_red_mv": 70.0,
         "dc_ir_mv": 1200.0, "dc_red_mv": 1300.0, "origin": "android",
     }
     applied = handler.handle_command(cmd)
     assert applied["hr"] == 120
     assert applied["spo2"] == 95
-    assert applied["condition"] == 2
+    assert applied["condition"] == 0
     assert "run" not in applied and "origin" not in applied and "seq" not in applied
     p = handler.engine.ppg_params
     assert p.heart_rate == 120 and p.spo2 == 95 and p.resp_rate == 20
@@ -200,7 +200,17 @@ def test_values_clamped_to_limits(handler):
     assert applied["hr"] == HEART_RATE.maximum
     assert applied["ac_ir_mv"] == AC_LEVEL_MV.maximum      # 1500
     assert applied["dc_ir_mv"] == DC_LEVEL_MV.minimum      # 0
-    assert p.condition == 5
+    assert p.condition == 0                                # 42 clamps to 5, which this build does not offer
+    assert "condition" not in applied
+
+
+def test_only_normal_condition_is_applied(handler):
+    """This build offers Normal only (models.ppg_model.SELECTABLE_CONDITIONS): other presets are not applied, the
+    rest of the command still is."""
+    applied = handler.handle_command({"condition": 2, "hr": 80})
+    assert "condition" not in applied and applied["hr"] == 80
+    assert handler.engine.ppg_params.condition == 0
+    assert handler.handle_command({"condition": 0})["condition"] == 0
 
 
 def test_garbage_is_ignored_or_defensive(handler):

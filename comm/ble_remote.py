@@ -12,12 +12,12 @@ Pi frames; the phone sends page commands and shows what the Pi reports:
                      on screen (key "page" says which) and re-sent in rotation, changed parts first.
 
 Commands (on the v1 command characteristic ...def1, next to the v2 keys) are queued for the Tk thread:
-    {"view": "monitor"|"calibration"|"recordings"|"neural"}   show that page on the Pi
-    {"beep": bool}  {"gauss": true}                             Monitor: pulse tone, 3-Gaussian waveform
-    {"cal": {"f","ir","red","sw","tol": number, "run": bool, "spo2": true}}
+    {"view": "monitor"|"recordings"|"neural"}                  show that page on the Pi
+    {"beep": bool}                                              Monitor: pulse tone
     {"nn": {"mode": str, "prof": str, "hr","lo","hi","dc","ac","seek": number, "gen": true, "play": bool}}
     {"rec": {"sel": "<file>.csv"}}                               load a recording (play/pause/stop stay on "pb")
-See docs/ble_protocol.md, "Protocol v3".
+This build has no Calibration page and no 3-Gaussian button: "view": "calibration", "cal" and "gauss" are
+dropped here (branch archive/full-features-2026-12-11 keeps them). See docs/ble_protocol.md, "Protocol v3".
 """
 import json
 
@@ -35,9 +35,10 @@ UI_SEND_INTERVAL_S = 0.05       # one changed part per 50 ms
 UI_ROTATE_INTERVAL_S = 0.25     # otherwise one part re-sent every 250 ms
 UI_PUBLISH_INTERVAL_S = 0.25    # how often the Tk thread rebuilds the parts
 
-VIEWS = {"monitor": "Pathology", "calibration": "Calibration", "recordings": "Playback", "neural": "Neural"}
+# The pages of ui/pages.py by their phone name (tests/test_app_pages.py keeps the two lists equal).
+VIEWS = {"monitor": "Pathology", "recordings": "Playback", "neural": "Neural"}
 FRAME_VIEWS = {frame: view for view, frame in VIEWS.items()}
-REMOTE_KEYS = ("view", "beep", "gauss", "cal", "nn", "rec")
+REMOTE_KEYS = ("view", "beep", "nn", "rec")
 
 
 def remote_request(obj):
@@ -54,9 +55,7 @@ def remote_request(obj):
         out["view"] = view
     if "beep" in obj and isinstance(obj["beep"], (bool, int)):
         out["beep"] = bool(obj["beep"])
-    if obj.get("gauss") is True:
-        out["gauss"] = True
-    for key in ("cal", "nn", "rec"):
+    for key in ("nn", "rec"):
         if isinstance(obj.get(key), dict) and obj[key]:
             out[key] = dict(obj[key])
     return out

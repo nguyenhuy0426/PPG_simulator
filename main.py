@@ -33,7 +33,8 @@ parser.add_argument("--ble-secure", action=argparse.BooleanOptionalAction, defau
 parser.add_argument("--no-remote", action="store_true",
                     help="Do not start the MQTT remote or the recording upload even when "
                          "~/.config/ppg-simulator/remote.json configures them")
-parser.add_argument("--page", choices=("Pathology", "Calibration", "Playback", "Neural"),
+# The pages of ui/pages.py (not imported here: PPG_DRY_RUN must be set before the UI modules load).
+parser.add_argument("--page", choices=("Pathology", "Playback", "Neural"),
                     default="Pathology", help="Initial GUI page; output stays off")
 args = parser.parse_args()
 

@@ -7,11 +7,8 @@ from comm.logger import log
 from config import DRY_RUN, FIRMWARE_VERSION, FS_TIMER_HZ, MODEL_SAMPLE_RATE_PPG
 from core.signal_engine import SignalEngine
 from ui import theme as T
-from ui.frames.pathology_frame import PathologyFrame
-from ui.frames.calibration_frame import CalibrationFrame
-from ui.frames.playback_frame import PlaybackFrame
 from ui.frames.advanced_frame import AdvancedFrame
-from ui.frames.neural_frame import NeuralFrame
+from ui.pages import PAGES
 from ui.responsive import profile_for_screen
 from ui.i18n import LANGUAGES, normalise_language, text
 from ui.nav_rail import NavRail
@@ -54,8 +51,8 @@ class CTkApp(ctk.CTk):
         u = self.layout.ui
         header_pad = u(14)
         # ── Navigation rail (overlays the page when expanded) ──
-        self.nav_keys = (("Pathology", "classic", "monitor"), ("Calibration", "calibration", "calibration"),
-                         ("Playback", "recordings", "recordings"), ("Neural", "neural", "morphology"))
+        # The pages and their rail entries come from one list (ui/pages.py).
+        self.nav_keys = tuple((page.key, page.label_key, page.icon) for page in PAGES)
         self.rail = NavRail(self, u, self._show_frame)
         for key, text_key, icon_name in self.nav_keys:
             self.rail.add_page(key, icon_name, text(self.language, text_key))
@@ -84,16 +81,9 @@ class CTkApp(ctk.CTk):
         # AC balance (core/ac_balance.py): the Classic page shows and toggles it, the loop is ticked below.
         from core.ac_balance import from_config as ac_balance_from_config
         from hw.opt101_rx import OPT101Receiver
-        self.ac_balance = ac_balance_from_config(
-            self.engine, OPT101Receiver.get_instance(),
-            hold=lambda: getattr(getattr(self, "frames", {}).get("Calibration"), "_spo2_run", None) is not None)
+        self.ac_balance = ac_balance_from_config(self.engine, OPT101Receiver.get_instance())
         self.page_host.ac_balance = self.ac_balance
-        self.frames = {
-            "Pathology": PathologyFrame(self.page_host, fg_color="transparent"),
-            "Calibration": CalibrationFrame(self.page_host, fg_color="transparent"),
-            "Playback": PlaybackFrame(self.page_host, fg_color="transparent"),
-            "Neural": NeuralFrame(self.page_host, fg_color="transparent"),
-        }
+        self.frames = {page.key: page.build(self.page_host) for page in PAGES}
         self.page_host.frames = self.frames
         self.remote = RemoteBridge(self)
         self.signal_setup_window = None
@@ -246,9 +236,6 @@ class CTkApp(ctk.CTk):
 
     def select_pathology(self):
         self._show_frame("Pathology")
-
-    def select_calibration(self):
-        self._show_frame("Calibration")
 
     def select_playback(self):
         self._show_frame("Playback")

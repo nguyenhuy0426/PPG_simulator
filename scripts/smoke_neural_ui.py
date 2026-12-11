@@ -66,14 +66,14 @@ def main():
         assert 'torch' not in sys.modules
         no_entries(panel)
         panel.hr_slider._slide(120);pump(.25)
-        assert panel.previews['Gaussian (fitted)'].hr_target==120
+        assert panel.mode=='Real reference' and panel.previews['Real reference'].hr_target==120
         panel.dc_slider._slide(1200);panel.ac_slider._slide(100);pump(.25)
         for widget in (panel.play_btn,panel.export_btn,panel.status,panel.trace,panel.rx_panel):
             assert widget.winfo_rootx()+widget.winfo_width()<=app.winfo_rootx()+app.winfo_width()
             assert widget.winfo_rooty()+widget.winfo_height()<=app.winfo_rooty()+app.winfo_height()
         # Desktop scaling in a 1024x600 window (the Pi panel itself is covered by tests/test_classic_ui.py).
         assert panel.trace.winfo_height()>=100 and panel.rx_panel.winfo_height()>=100
-        capture('gaussian-vi-1024.png')
+        capture('real-reference-vi-1024.png')
         panel.play_btn.invoke();pump(.3)
         assert engine.is_waveform_playing
         assert 0<engine.dac_manager.last_ir<4095
@@ -89,8 +89,7 @@ def main():
         assert setup.entries['ac_red_mv'].get()==''
         capture('settings-sliders-1024.png')
         app.close_signal_setup()
-        app.select_calibration();pump();no_entries(app.frames['Calibration'])
-        capture('calibration-sliders-1024.png')
+        assert 'Calibration' not in app.frames      # hidden in this build
         app._show_frame('Neural');app.set_language('en')
         panel.change_mode('LSM-GAN · exploratory')
         deadline=time.monotonic()+30

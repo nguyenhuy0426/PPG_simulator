@@ -146,14 +146,17 @@ class TestClassicPage(unittest.TestCase):
         finally:
             engine.load_parameters(saved)
 
-    def test_condition_selector_drives_the_model_preset(self):
-        engine = self.page.engine
-        saved = engine.ppg_params.condition
-        try:
-            self.page.condition_menu.invoke("Co mạch")
-            self.assertEqual(engine.ppg_params.condition, CONDITION_NAMES.index("Vasocnstr."))
-        finally:
-            engine.change_condition(saved)
+    def test_the_page_offers_normal_only_and_no_three_gaussian_button(self):
+        """This build hides the pathology menu and drops the 3-Gaussian button (archive/full-features-2026-12-11)."""
+        from models.ppg_model import COND_NORMAL, COND_VASOCONSTRICTION
+        page, engine = self.page, self.page.engine
+        self.assertFalse(hasattr(page, "condition_menu"))
+        self.assertFalse(hasattr(page, "gaussian_btn") or hasattr(page, "select_gaussian"))
+        page.on_show()
+        self.assertEqual(page.condition_chip.cget("text"), condition_labels(page.language)[COND_NORMAL])
+        with self.assertRaises(ValueError):                 # no path selects another preset
+            engine.change_condition(COND_VASOCONSTRICTION)
+        self.assertEqual(engine.ppg_params.condition, COND_NORMAL)
 
     def test_rx_card_shows_no_samples_in_dry_run(self):
         self.app._show_frame("Pathology")
@@ -211,10 +214,11 @@ class TestRailAndTheme(unittest.TestCase):
             self.assertFalse(rail.expanded)
             rail.items["menu"].invoke()
             self.assertTrue(rail.expanded)
-            rail.items["Calibration"].invoke()          # picking a page collapses
+            self.assertNotIn("Calibration", rail.items)  # hidden in this build
+            rail.items["Playback"].invoke()             # picking a page collapses
             self.assertFalse(rail.expanded)
-            self.assertIs(app.active_frame, app.frames["Calibration"])
-            self.assertTrue(rail.items["Calibration"].active)
+            self.assertIs(app.active_frame, app.frames["Playback"])
+            self.assertTrue(rail.items["Playback"].active)
             self.assertFalse(rail.items["Pathology"].active)
             app.toggle_theme()
             self.assertEqual(app.theme, T.DARK_MODE)
@@ -249,7 +253,7 @@ class TestTouchPanelPages(unittest.TestCase):
                 while time.monotonic() < end:
                     app.update()
                     time.sleep(.01)
-            for name in ("Pathology", "Calibration", "Playback", "Neural"):
+            for name in ("Pathology", "Playback", "Neural"):
                 app._show_frame(name)
                 pump(.4)
                 page = app.frames[name]
@@ -261,8 +265,8 @@ class TestTouchPanelPages(unittest.TestCase):
             self.assertGreaterEqual(neural.trace.winfo_height(), 150)
             for widget in (neural.play_btn, neural.export_btn, neural.seek, neural.status):
                 self.assertLessEqual(widget.winfo_rooty() + widget.winfo_height(), bottom)
-            # Generated and reference lanes share the TX view and both draw.
-            self.assertEqual(len(neural.trace.lanes), 2)
+            # The default source, Real reference, draws one lane (a GAN window draws its real sequence under it).
+            self.assertEqual(len(neural.trace.lanes), 1)
             self.assertTrue(all(lane.points for lane in neural.trace.lanes))
         finally:
             app.on_closing()

@@ -21,11 +21,19 @@ class FakeEngine:
 
 class RemoteRequestTest(unittest.TestCase):
     def test_page_keys_are_kept_and_bad_shapes_dropped(self):
-        request = R.remote_request({"view": "calibration", "cal": {"run": True, "ir": 900}, "nn": [],
-                                    "rec": "x", "beep": "yes", "gauss": 1, "hr": 80})
-        self.assertEqual(request, {"view": "calibration", "cal": {"run": True, "ir": 900}})
+        request = R.remote_request({"view": "neural", "nn": {"play": True, "ac": 45}, "rec": "x", "beep": "yes",
+                                    "hr": 80})
+        self.assertEqual(request, {"view": "neural", "nn": {"play": True, "ac": 45}})
         self.assertEqual(R.remote_request({"view": "settings"}), {})
-        self.assertEqual(R.remote_request({"beep": False, "gauss": True}), {"beep": False, "gauss": True})
+        self.assertEqual(R.remote_request({"beep": False}), {"beep": False})
+
+    def test_hidden_pages_and_removed_buttons_are_dropped(self):
+        """No Calibration page and no 3-Gaussian button in this build: their keys never reach the Tk thread."""
+        self.assertEqual(R.remote_request({"view": "calibration"}), {})
+        self.assertEqual(R.remote_request({"cal": {"run": True, "ir": 900}, "gauss": True}), {})
+        self.assertEqual(R.remote_request({"gauss": True, "beep": True}), {"beep": True})
+        self.assertNotIn("calibration", R.VIEWS)
+        self.assertNotIn("Calibration", R.FRAME_VIEWS)
 
     def test_number_accepts_only_finite_json_numbers(self):
         self.assertEqual(R.number(3), 3.0)

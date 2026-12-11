@@ -67,7 +67,6 @@ _TEXT = {
                                  "(Settings → MAX30102).",
         "applied": "Applied to the generator.", "csv_saved": "CSV saved in dataset/.",
         "record_needs_run": "Start output before recording.", "record_failed": "Recording could not start.",
-        "gaussian_selected": "Original 3-Gaussian shape selected.",
     },
     LANGUAGE_VI: {
         "title": "Trình mô phỏng PPG • Trạm tín hiệu quang học", "workstation": "TRẠM TÍN HIỆU QUANG HỌC",
@@ -129,7 +128,6 @@ _TEXT = {
                                  "(Cài đặt → MAX30102).",
         "applied": "Đã áp dụng cho bộ phát.", "csv_saved": "Đã lưu CSV vào dataset/.",
         "record_needs_run": "Hãy Phát trước khi ghi.", "record_failed": "Không bắt đầu ghi được.",
-        "gaussian_selected": "Đã chọn dạng 3-Gaussian gốc.",
     },
 }
 

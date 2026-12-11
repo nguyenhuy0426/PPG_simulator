@@ -12,7 +12,6 @@ from ui import icons
 from ui import theme as T
 from ui.i18n import condition_labels, text
 from ui.rx_monitor import RXPanel
-from ui.select_button import SelectButton
 from ui.setpoint_card import SetpointCard
 from ui.trace_view import Lane, LaneView
 
@@ -74,15 +73,13 @@ class PathologyFrame(ctk.CTkFrame):
         tx.grid_rowconfigure(1, weight=1)
         self.tx_title = T.label(tx, "", u(14), True, anchor="w", height=header_h)
         self.tx_title.grid(row=0, column=0, sticky="w", padx=u(10), pady=u(6))
-        self.condition_menu = SelectButton(
-            tx, condition_labels(self.language), command=self._condition_chosen, width=u(140),
-            height=header_h, font=T.font(u(13)), dropdown_font=T.font(u(14)), icon_size=u(14), pad=u(10))
-        self.condition_menu.grid(row=0, column=1, padx=(0, u(6)), pady=u(6))
-        self.gaussian_btn = T.outline_button(tx, "3-Gaussian", height=header_h, width=u(100),
-                                             font=T.font(u(13), True), command=self.select_gaussian)
-        self.gaussian_btn.grid(row=0, column=2, padx=(0, u(8)), pady=u(6))
+        # The condition the output runs (Normal only in this build, models.ppg_model.SELECTABLE_CONDITIONS): a
+        # read-only chip, not a menu. Branch archive/full-features-2026-12-11 keeps the pathology menu.
+        self.condition_chip = T.label(tx, "", u(13), True, text_color=T.OK, fg_color=T.OK_BG,
+                                      corner_radius=u(4), height=u(26), padx=u(10))
+        self.condition_chip.grid(row=0, column=1, padx=(0, u(8)), pady=u(6))
         holder = ctk.CTkFrame(tx, fg_color=T.DARK, corner_radius=u(6))
-        holder.grid(row=1, column=0, columnspan=3, sticky="nsew", padx=u(6), pady=(0, u(6)))
+        holder.grid(row=1, column=0, columnspan=2, sticky="nsew", padx=u(6), pady=(0, u(6)))
         self.trace = LaneView(holder, height=plot_h)
         self.trace.pack(fill="both", expand=True, padx=u(3), pady=u(3))
         self.canvas = self.trace
@@ -131,8 +128,8 @@ class PathologyFrame(ctk.CTkFrame):
         self.language = language
         self.tx_title.configure(text=text(language, "tx_card"))
         self.rx_title.configure(text=text(language, "rx_card"))
-        self.condition_menu.set_values(condition_labels(language))
-        self.condition_menu.set(condition_labels(language)[self.engine.ppg_params.condition])
+        self._condition_shown = None
+        self._paint_condition(self.engine.ppg_params)
         for key, card in self.cards.items():
             card.set_title(text(language, key))
         self.rx_panel.set_language(language)
@@ -149,15 +146,11 @@ class PathologyFrame(ctk.CTkFrame):
         self._status_shown = None
 
     # ── Actions ──
-    def select_gaussian(self):
-        self.engine.update_waveform("ppg")
-        self._say("gaussian_selected")
-
     def on_show(self):
         p = self.engine.ppg_params
         for key, (attr, *_rest) in self.fields.items():
             self.cards[key].set(getattr(p, attr))
-        self.condition_menu.set(condition_labels(self.language)[p.condition])
+        self._paint_condition(p)
         self._last_tx_render = 0.0
         self.periodic_update()
 
@@ -195,6 +188,14 @@ class PathologyFrame(ctk.CTkFrame):
         name = SETTINGS.get(self.language, SETTINGS["en"])["noises"].get(kind, kind)
         return text(self.language, "badge_noise_kind").format(kind=name)
 
+    def _paint_condition(self, p):
+        """The chip names the condition the output really runs, in the page language."""
+        labels = condition_labels(self.language)
+        shown = labels[p.condition] if 0 <= p.condition < len(labels) else str(p.condition)
+        if shown != self._condition_shown:
+            self._condition_shown = shown
+            self.condition_chip.configure(text=shown)
+
     def _paint_noise_card(self, p):
         """The level only acts on the proportional noise kind; another kind from Settings is named on the card."""
         badge = self._noise_badge(p)
@@ -215,14 +216,6 @@ class PathologyFrame(ctk.CTkFrame):
         except ValueError as exc:
             self.cards[key].set(getattr(self.engine.ppg_params, attr))
             self._say(None, T.ERROR, raw=str(exc))
-
-    def _condition_chosen(self, label):
-        labels = condition_labels(self.language)
-        if label in labels:
-            self.set_condition(labels.index(label))
-
-    def set_condition(self, idx):
-        self.engine.change_condition(idx)
 
     @property
     def is_recording(self):
@@ -373,9 +366,7 @@ class PathologyFrame(ctk.CTkFrame):
             self.cards[key].set(getattr(p, attr))
         self.cards["spo2"].set_badge(text(self.language, "badge_red_manual") if p.ac_red_mv is not None else None)
         self._paint_noise_card(p)
-        condition = condition_labels(self.language)[p.condition]
-        if self.condition_menu.get() != condition:
-            self.condition_menu.set(condition)
+        self._paint_condition(p)
         self._paint_status()
         self.sync_control_buttons()
         now = time.monotonic()

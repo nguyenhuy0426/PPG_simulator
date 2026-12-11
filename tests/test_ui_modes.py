@@ -172,16 +172,16 @@ class TestModesAcrossPages(unittest.TestCase):
 
     def test_each_start_replaces_the_previous_output_with_one_writer(self):
         import threading
-        engine, cal = self.engine, self.app.frames["Calibration"]
+        engine = self.engine
+        self.assertNotIn("Calibration", self.app.frames)    # hidden in this build; the engine keeps its test signal
         engine.start_simulation(engine.ppg_params.condition)
         engine.start_waveform(_clip())
         self.assertTrue(engine.is_waveform_playing and not engine.is_calibrating)
-        self.app._show_frame("Calibration")
-        cal.toggle()                                        # Calibration start replaces the clip
+        engine.start_calibration(1.0, 500.0, 500.0, 100.0)  # a test sine replaces the clip
         self.assertTrue(engine.is_calibrating and not engine.is_waveform_playing)
         writers = [t for t in threading.enumerate() if t.name in ("SignalGen", "SignalDAC")]
         self.assertEqual(sorted(t.name for t in writers), ["SignalDAC", "SignalGen"])
-        self.app._show_frame("Pathology")                   # leaving Calibration stops its output
+        engine.stop_simulation()
         self.assertFalse(engine.is_running)
         self.assertFalse(engine.is_calibrating)
 

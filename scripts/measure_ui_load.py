@@ -46,7 +46,7 @@ def main():
     parser.add_argument("--out", default=None)
     parser.add_argument("--geometry", default="1024x600+0+0")
     parser.add_argument("--profile", action="store_true", help="print the UI thread's top functions per page")
-    parser.add_argument("--pages", default="Pathology,Calibration,Playback,Neural")
+    parser.add_argument("--pages", default="Pathology,Playback,Neural")
     args = parser.parse_args()
 
     CTkApp._maximize_to_work_area = lambda self: None

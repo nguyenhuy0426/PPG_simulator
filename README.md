@@ -25,6 +25,23 @@
 
 ---
 
+## Current build (11 December 2026)
+
+This `main` is the build deployed on the Pi 4. Features the user chose to hide or remove are kept, working, on
+branch `archive/full-features-2026-12-11` (main as of `d397978a`, before this change).
+
+| Area | In this build | Moved to the archive branch |
+|---|---|---|
+| Pages (rail, `--page`, phone `view`) | Classic / Monitor, Recordings, PPG morphology (`ui/pages.py`) | Calibration / RX page (test sine, pass dots, RX SpO₂ calibration sweep) |
+| Classic / Monitor | A read-only **Normal** chip in the TX card; the engine, the BLE `condition` key and `config.json` accept Normal only (`SELECTABLE_CONDITIONS`) | Pathology menu (Arrhythmia, Weak/Strong perfusion, Vasoconstriction, Vasodilation); **3-Gaussian** button. Settings → *Amplitude & shape* still selects the 3-Gaussian (PPG) waveform kind |
+| PPG morphology sources | **Real reference** (own source: HR slider, notch profile, plays on the LEDs), LSM-GAN, APFT-GAN (`core/waveform_sources.py`) | Fitted 3-Gaussian source (the Classic page plays the 3-Gaussian shape) |
+| ESP32-S3 MAX30102 firmware | Second sensor on GPIO4/5, RED and IR panels, bench SpO₂ estimate | — |
+
+The phone (protocol v3) can no longer open the Calibration page or press 3-Gaussian: those keys are dropped on the
+Pi. The Android app is unchanged and still shows those controls; they do nothing. Without the Calibration page no
+new RX SpO₂ fit can be made; the RX lane reads with saved fits, or with the generator's A, B and says
+*uncalibrated*.
+
 ## 📋 Overview
 
 The Raspberry Pi runtime synthesizes IR/RED signals at 100 Hz, interpolates them
@@ -52,7 +69,7 @@ The [earlier morphology comparison](docs/ppg_morphology_selection_2026-09-28.md)
 remains a historical exploratory result; test has already been viewed.
 
 **RX beside TX & Bench Diagnostics (October 2026):**
-- **Live A0/A4 RX card on every page:** Classic, Calibration, Recordings and PPG morphology each show a read-only RX card next to the TX plot (the earlier bottom dock, and the RX strip inside the Signal setup window, are removed). It displays the rolling 8-second window at up to 10 Hz refresh, as the AC part only (DC removed; raw mV on the Calibration page), with explicit status states (disabled, dry-run, stale, error, full-scale) and touch-optimized scrolling on 1024×600 screens ([docs/rx-monitor-2026-10-01.md](docs/rx-monitor-2026-10-01.md)).
+- **Live A0/A4 RX card on every page:** Classic, Recordings and PPG morphology (and, on the archive branch, Calibration) each show a read-only RX card next to the TX plot (the earlier bottom dock, and the RX strip inside the Signal setup window, are removed). It displays the rolling 8-second window at up to 10 Hz refresh, as the AC part only (DC removed; raw mV on the Calibration page), with explicit status states (disabled, dry-run, stale, error, full-scale) and touch-optimized scrolling on 1024×600 screens ([docs/rx-monitor-2026-10-01.md](docs/rx-monitor-2026-10-01.md)).
 - **Physical Sensor Diagnostic Protocol:** A bench test and signal conditioning plan is established for OPT101 / CJMCU-101 modules, covering internal 1 MΩ feedback verification, 3.3 V Grove Hat input limits, dark readings, stepped sine wave tests (1–10 Hz), and RC low-pass filtering at $f_c \approx 33.9\text{ Hz}$ ([docs/opt101-a0-diagnostic-2026-10-01.md](docs/opt101-a0-diagnostic-2026-10-01.md)).
 
 **RX analysis and APFT on the Pi (November 2026):** measured on the Pi 4 with the real DAC/OPT101 loop; details,
@@ -134,7 +151,7 @@ and [docs/hardware-validation/2026-11-29-system-test](docs/hardware-validation/2
   Pi 4, GUI on Classic, 6 min: 0 samples dropped, ring fill 10–20 of 1024, DAC tick mean 5.000 ms, RX 98.7–99.8 Hz
   with no gap over 50 ms. Cost: the app uses about 74 % of one core in Classic instead of about 61 %.
 - **Known limits:** IR at 1500 mV DC sits at the OPT101 ceiling (~2.4–2.5 V); use 1300–1400 mV for headroom. RX SpO₂ needs
-  the Calibration page's SpO₂ calibration first.
+  the Calibration page's SpO₂ calibration first; that page is only on branch `archive/full-features-2026-12-11`.
 - **Security:** no secrets in the repository or its history. Open items: BLE accepts commands without pairing, the
   trial upload uses plain HTTP, the MQTT password is shared, and the Pi's outbox (SQLite) and the trial PostgreSQL
   database are not encrypted. They store simulated signals and metadata, not patient data.
@@ -163,7 +180,7 @@ for scope, evidence, commercial-reference comparison and physical validation sti
 
 ### Neural waveform models
 
-The app's Neural page offers the fitted three-Gaussian shaper and two 30 s, 40 Hz sequence generators: LSM-GAN
+The app's Neural page offers the Real reference (a processed training pulse, retimed and repeated) and two 30 s, 40 Hz sequence generators: LSM-GAN
 (BIDMC, no rate control; `assets/neural/`) and APFT-GAN v3 HR v1 (checkpoint 1250, 100.5 M parameters,
 `assets/apft/`, weights in Git LFS). PSF-GAN was removed from the app, the phone and the Pi on 2026-11-27; its
 training code stays in `ml/kaggle_physigpt/` and its history in `docs/physigpt/`. APFT takes an HR min–max range inside 60–100 bpm: the
@@ -340,6 +357,7 @@ PPG_simulator_raspi/
 ├── led_driver/                  # Op-amp + BJT current-sink calculations & error budget
 ├── ui/
 │   ├── ctk_app.py               # Main CustomTkinter UI shell & window manager
+│   ├── pages.py                 # The pages this build shows, in rail order (PageSpec)
 │   ├── rx_monitor.py            # Read-only A0/A4 RX lanes shown beside TX on every page
 │   ├── trace_view.py            # High-performance trace plot widget
 │   ├── touch_slider.py          # Touch-optimized slider with +/- step buttons
@@ -347,10 +365,9 @@ PPG_simulator_raspi/
 │   ├── i18n.py                  # English and Vietnamese UI translations
 │   ├── responsive.py            # Multi-resolution UI scaling (1024x600 to 4K)
 │   └── frames/
-│       ├── pathology_frame.py   # Classic PPG simulator & pathology controls
-│       ├── calibration_frame.py # Sine wave DAC test & calibration
+│       ├── pathology_frame.py   # Classic PPG simulator (Normal condition)
 │       ├── advanced_frame.py    # Signal setup (AC/DC ownership, SpO2, artefacts)
-│       ├── neural_frame.py      # LSM-GAN 30s sequence & morphology evaluation
+│       ├── neural_frame.py      # PPG morphology: Real reference, LSM-GAN, APFT-GAN (core/waveform_sources.py)
 │       └── playback_frame.py    # CSV recording browser & playback viewer
 ├── firmware/esp32s3_max30102/   # ESP32-S3 + MAX30102 + ST7789 test receiver (ESP-IDF, PlatformIO)
 ├── hardware/                    # KiCad 10 projects, V-cut panel & release ZIPs
