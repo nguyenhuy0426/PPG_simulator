@@ -37,6 +37,33 @@ static int run(float hr, float ac, float noise, float polarity, bool expect_ok, 
     return ok ? 0 : 1;
 }
 
+// SpO2 helper: both channels OK with R = 0.6 -> 112.85 - 30.95*0.6; any channel not OK -> NAN.
+static int spo2_case(void)
+{
+    ppg_hr_t red, ir;
+    ppg_hr_init(&red);
+    ppg_hr_init(&ir);
+    red.state = ir.state = PPG_STATE_OK;
+    red.dc_out = 1000.0f; red.ac_pp = 60.0f;      // AC/DC 0.06
+    ir.dc_out = 1000.0f;  ir.ac_pp = 100.0f;      // same DC: R = 0.6 also after the dark offset
+    const float s = ppg_spo2_estimate(&red, &ir);
+    const float want = 112.85f - 30.95f * 0.6f;
+    int fail = fabsf(s - want) > 0.01f;
+    printf("%s spo2 R=0.6 -> %.2f (want %.2f)\n", fail ? "FAIL" : "PASS", s, want);
+    // DCs that differ: the no-light reading comes off each before the ratio (30/500) / (100/1000) = 0.6
+    red.dc_out = 500.0f + PPG_SPO2_DARK; red.ac_pp = 30.0f;
+    ir.dc_out = 1000.0f + PPG_SPO2_DARK; ir.ac_pp = 100.0f;
+    const float d = ppg_spo2_estimate(&red, &ir);
+    const int dark_bad = fabsf(d - want) > 0.01f;
+    printf("%s spo2 with dark offset -> %.2f (want %.2f)\n", dark_bad ? "FAIL" : "PASS", d, want);
+    fail += dark_bad;
+    ir.state = PPG_STATE_NO_SIGNAL;
+    const float n = ppg_spo2_estimate(&red, &ir);
+    const int nan_bad = !isnan(n);
+    printf("%s spo2 with IR not OK -> NAN\n", nan_bad ? "FAIL" : "PASS");
+    return fail + nan_bad;
+}
+
 int main(void)
 {
     srand(1);
@@ -49,6 +76,7 @@ int main(void)
     fail += run(75, 2000, 400, +1, true, 20);   // SNR ~ 5:1 pp
     fail += run(75, 0, 50, +1, false, 20);      // noise only -> must not report OK
     fail += run(75, 0, 0, +1, false, 20);       // flat -> must not report OK
+    fail += spo2_case();
     printf("%d failures\n", fail);
     return fail ? 1 : 0;
 }

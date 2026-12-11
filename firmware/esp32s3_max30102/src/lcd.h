@@ -1,6 +1,7 @@
 // ST7789 SPI display (no CS pin) through ESP-IDF esp_lcd, plus minimal drawing helpers.
 // Only one task may call these functions (the display task owns the panel and its DMA buffer).
 #pragma once
+#include <stdbool.h>
 #include <stdint.h>
 
 #include "esp_err.h"
@@ -28,6 +29,10 @@
 // holder of the same lock (the I2C sensor task) has the pins quiet. Call before lcd_init(); NULL = no lock.
 void lcd_set_pin_lock(SemaphoreHandle_t lock);
 esp_err_t lcd_init(void);
+// True once after a transfer failed or its DMA did not finish within DMA_WAIT_MS (the panel may be out of sync).
+bool lcd_take_fault(void);
+// Hardware-reset and re-initialise the panel (contents are lost; redraw everything). Display task only.
+esp_err_t lcd_recover(void);
 void lcd_fill_rect(int x, int y, int w, int h, uint16_t color);
 // Copy a w*h pixel block (byte-swapped RGB565) to the panel; returns when the DMA has finished.
 void lcd_blit(int x, int y, int w, int h, const uint16_t *px);

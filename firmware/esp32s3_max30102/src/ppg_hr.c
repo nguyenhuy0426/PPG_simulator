@@ -217,3 +217,13 @@ const char *ppg_state_name(ppg_state_t s)
     }
     return "?";
 }
+
+float ppg_spo2_estimate(const ppg_hr_t *red, const ppg_hr_t *ir)
+{
+    if (red->state != PPG_STATE_OK || ir->state != PPG_STATE_OK) return NAN;
+    const float dc_red = red->dc_out - PPG_SPO2_DARK, dc_ir = ir->dc_out - PPG_SPO2_DARK;
+    if (red->ac_pp <= 0.0f || ir->ac_pp <= 0.0f || dc_red <= 0.0f || dc_ir <= 0.0f) return NAN;
+    const float r = (red->ac_pp / dc_red) / (ir->ac_pp / dc_ir);
+    if (!(r >= PPG_SPO2_R_MIN && r <= PPG_SPO2_R_MAX)) return NAN;
+    return PPG_SPO2_A - PPG_SPO2_B * r;
+}

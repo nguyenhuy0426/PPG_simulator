@@ -86,7 +86,7 @@ Với cấu hình mặc định của cảm biến (200 sps, trung bình 2), ch�
 ## 5. Giới hạn
 
 - Một phiên, một bàn đo, cảm biến đặt bằng tay, mỗi mức phát một lần mỗi chiều; chưa có thiết bị tham chiếu.
-- Cấu hình `sr 3`, `avg 2` là lệnh bench gửi qua serial; firmware chưa được sửa hay nạp lại. Bản hai cảm biến của firmware chỉ nằm ở commit `d665f428` (nhánh lưu trữ), không có trên `main`.
+- Cấu hình `sr 3`, `avg 2` là lệnh bench gửi qua serial; firmware chưa được sửa hay nạp lại. Bản hai cảm biến của firmware (commit `d665f428`) được đưa lên `main` ngày 11/12/2026; cấu hình mặc định vẫn là 200 sps trung bình 2.
 - Hiệu chuẩn đường quang được fit trên phiên 26/11 và dùng nguyên ở đây; sai số nêu ở trên là sai số ngoài mẫu so với phiên đó.
 - Ở 90 và 120 bpm, bộ ước lượng không cho SpO₂; chưa thử mức nào khác.
 - Đây không phải đánh giá lâm sàng: tín hiệu quang là sóng vuông 750 Hz do LED của bộ mô phỏng, không phải da và mạch máu.

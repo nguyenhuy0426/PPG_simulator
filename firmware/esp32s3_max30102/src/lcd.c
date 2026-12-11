@@ -36,6 +36,7 @@ static esp_lcd_panel_handle_t s_panel;
 static uint16_t *s_buf;
 static SemaphoreHandle_t s_done;
 static SemaphoreHandle_t s_pin_lock;
+static bool s_fault;   // a transfer failed or did not complete; cleared by lcd_take_fault()
 
 void lcd_set_pin_lock(SemaphoreHandle_t lock) { s_pin_lock = lock; }
 
@@ -48,14 +49,18 @@ static void pins_attach(void)
     gpio_iomux_out(PIN_SCLK, spi_periph_signal[LCD_HOST].func, false);
 }
 
-// Hand MOSI/SCLK back as inputs with pull-up and give the lock. Output is disabled before the pad
-// leaves the SPI function so SCLK never drops low: with CS tied low the panel would count the edge.
+// Hand MOSI/SCLK to plain GPIO, driven high, and give the lock. With CS tied low the panel counts every
+// SCLK edge, so between transfers SCLK is driven (not only pulled up): a weakly pulled line next to the
+// I2C wires can pick up edges and shift the panel's bit framing, which freezes the picture until a reset.
+// The GPIO output latch is set high before the pad leaves the SPI function (SCLK idles high in mode 3),
+// so the switch makes no edge. Plain GPIO output does not involve SPI2, which is what held SCL low.
 static void pins_release(void)
 {
     const int pins[2] = {PIN_MOSI, PIN_SCLK};
     for (int i = 0; i < 2; i++) {
+        gpio_set_level(pins[i], 1);
         gpio_set_pull_mode(pins[i], GPIO_PULLUP_ONLY);
-        gpio_set_direction(pins[i], GPIO_MODE_INPUT);
+        gpio_set_direction(pins[i], GPIO_MODE_OUTPUT);
         esp_rom_gpio_pad_select_gpio(pins[i]);
     }
     if (s_pin_lock) xSemaphoreGive(s_pin_lock);
@@ -114,13 +119,37 @@ esp_err_t lcd_init(void)
     return ESP_OK;
 }
 
+bool lcd_take_fault(void)
+{
+    const bool f = s_fault;
+    s_fault = false;
+    return f;
+}
+
+esp_err_t lcd_recover(void)
+{
+    xSemaphoreTake(s_done, 0);
+    pins_attach();
+    esp_err_t e = esp_lcd_panel_reset(s_panel);   // hardware reset on PIN_RST, then the init sequence
+    if (e == ESP_OK) e = esp_lcd_panel_init(s_panel);
+    if (e == ESP_OK) e = esp_lcd_panel_invert_color(s_panel, LCD_INVERT);
+    if (e == ESP_OK) e = esp_lcd_panel_disp_on_off(s_panel, true);
+    pins_release();
+    s_fault = false;
+    return e;
+}
+
 static void push(int x, int y, int w, int h)
 {
     // The color transfer is queued (DMA); wait for it before the buffer is reused and the pins released.
     pins_attach();
-    if (esp_lcd_panel_draw_bitmap(s_panel, x, y, x + w, y + h, s_buf) == ESP_OK &&
-        xSemaphoreTake(s_done, pdMS_TO_TICKS(DMA_WAIT_MS)) != pdTRUE)
+    xSemaphoreTake(s_done, 0);   // drop a late "done" from an earlier timed-out transfer
+    if (esp_lcd_panel_draw_bitmap(s_panel, x, y, x + w, y + h, s_buf) != ESP_OK) {
+        s_fault = true;
+    } else if (xSemaphoreTake(s_done, pdMS_TO_TICKS(DMA_WAIT_MS)) != pdTRUE) {
         ESP_LOGW(TAG, "DMA done timeout");
+        s_fault = true;
+    }
     pins_release();
 }
 

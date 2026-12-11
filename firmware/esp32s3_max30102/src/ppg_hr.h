@@ -62,3 +62,15 @@ float ppg_hr_push(ppg_hr_t *p, float raw, bool saturated);
 // Recompute HR/state from the current window. Call about once per second.
 void ppg_hr_update(ppg_hr_t *p);
 const char *ppg_state_name(ppg_state_t s);
+
+// Bench SpO2 estimate. `red` is the channel that sees the simulator's RED LED and `ir` the one that sees its
+// IR LED: on the bench these are two sensors, one facing each LED (both channels of one sensor see the same
+// light). R = (AC/DC)_red / (AC/DC)_ir with the window peak-to-peak AC (ac_pp) and the DC (dc_out) less the
+// no-light reading, then SpO2 = PPG_SPO2_A - PPG_SPO2_B * R. Returns NAN unless both are in PPG_STATE_OK and
+// R is in the range the bench calibration covers. Not a validated SpO2.
+#define PPG_SPO2_A       112.85f   // bench calibration, LED path into the MAX30102 (26 Nov 2026)
+#define PPG_SPO2_B       30.95f
+#define PPG_SPO2_DARK    20.0f     // counts read with no light (NO_LIGHT_COUNTS of the bench analysis)
+#define PPG_SPO2_R_MIN   0.3f
+#define PPG_SPO2_R_MAX   1.2f
+float ppg_spo2_estimate(const ppg_hr_t *red, const ppg_hr_t *ir);
