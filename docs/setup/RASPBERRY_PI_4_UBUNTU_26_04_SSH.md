@@ -13,7 +13,7 @@ The examples below use the values configured on the development laptop on
 | NetworkManager profile | `rpi4-direct` |
 | Laptop address | `10.42.0.1/24` |
 | Stable Pi address | `10.42.0.2/24` |
-| Current Pi Wi-Fi address | `192.168.16.101/24` |
+| Current Pi Wi-Fi address | `<pi-wifi-ip>/24` |
 | Current Pi user | `huy` |
 | Working SSH alias | `ppg-rpi4` / `ppg-rpi4-wifi` |
 | Reserved Ethernet alias | `ppg-rpi4-ethernet` |
@@ -22,7 +22,7 @@ The examples below use the values configured on the development laptop on
 Replace `<PI_USER>` with the account created during Ubuntu's first-boot setup.
 Ubuntu does not guarantee a default `pi` account.
 
-On 2026-09-04 the verified connection is Wi-Fi at `192.168.16.101`. Both ends
+On 2026-09-04 the verified connection is Wi-Fi at `<pi-wifi-ip>`. Both ends
 of the direct Ethernet link reported `NO-CARRIER`, so the Ethernet alias below
 is reserved until the cable/link LEDs are working. `ping` uses the IP address;
 unlike `ssh`, it does not read aliases from `~/.ssh/config`.
@@ -149,7 +149,7 @@ sudo rpi-eeprom-update
 These are the short commands for this Pi as it is configured now:
 
 ```bash
-ping -c 4 192.168.16.101
+ping -c 4 <pi-wifi-ip>
 ssh ppg-rpi4
 ssh -Y ppg-rpi4                 # open a GUI on the laptop through X11
 ssh ppg-rpi4 'hostname; uptime' # run one remote command and return
@@ -159,7 +159,7 @@ The matching entries already written to `/home/huynn/.ssh/config` are:
 
 ```sshconfig
 Host ppg-rpi4 ppg-rpi4-wifi
-    HostName 192.168.16.101
+    HostName <pi-wifi-ip>
     User huy
     IdentityFile /home/huynn/.ssh/id_ed25519
     IdentitiesOnly yes
@@ -231,7 +231,7 @@ new fingerprint on the Pi first, then remove only the old entry:
 
 ```bash
 ssh-keygen -R 10.42.0.2
-ssh-keygen -R 192.168.16.101
+ssh-keygen -R <pi-wifi-ip>
 ```
 
 ## 4. Copy the current source tree to the Pi

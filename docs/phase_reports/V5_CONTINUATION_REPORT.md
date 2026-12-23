@@ -16,7 +16,7 @@ compliance, or equivalence to a calibrated commercial instrument.
 ## In-scope commercial-reference coverage
 
 The comparison source is the local AECG100 manual
-[`docs/whale_device/user_manual.pdf`](../whale_device/user_manual.pdf),
+[`docs/whale_device/user_manual.pdf`](../whale_device/README.md) (not redistributed),
 especially Tables 7, 10, 11 and 13. The score covers PPG and SpO2 software
 controls only; ECG, PWTT, licensed SDK functions and enclosure metrology are
 outside this project's software scope.

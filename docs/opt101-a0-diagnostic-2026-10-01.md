@@ -2,7 +2,7 @@
 
 ## Trạng thái thực nghiệm
 
-Ngày 2026-10-01: SSH 10.42.0.193 timeout; Ethernet enx00e04c6807fc không có địa chỉ và carrier=0. SSH Wi-Fi 192.168.16.101 báo No route to host. Chưa chạy calibration, chưa có CSV hoặc kết quả sin mới. Không dùng dữ liệu mô phỏng thay phép đo vật lý.
+Ngày 2026-10-01: SSH 10.42.0.193 timeout; Ethernet enx00e04c6807fc không có địa chỉ và carrier=0. SSH Wi-Fi <pi-wifi-ip> báo No route to host. Chưa chạy calibration, chưa có CSV hoặc kết quả sin mới. Không dùng dữ liệu mô phỏng thay phép đo vật lý.
 
 ## Kiểm tra thiết kế trong repository
 

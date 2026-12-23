@@ -74,3 +74,6 @@ server/mosquitto/acl
 # Native helpers built on the Pi (make -C hw/native); the sources are committed.
 hw/native/max30102_flicker
 hw/native/max30102_flicker_timing
+
+# WhaleTeq manuals: copyrighted, no redistribution. Keep local copies here.
+docs/whale_device/*.pdf
