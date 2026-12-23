@@ -20,8 +20,9 @@ J2 uses two separate headers: 1×2 at 2.54 mm for pins 1–2 and 1×4 at
 | 6 | GND |
 
 J1 (IR) and J3 (RED) share SCL, SDA, 3.3 V and GND. Their DAC outputs are
-separate. Set the modules to distinct addresses: IR `0x60`, RED `0x61`;
-verify the module variant and ADDR solder links. Use 3.3 V on the I²C header,
+separate. Set the modules to distinct addresses. The software expects IR `0x61`
+and RED `0x60` (`DAC_ADDR_IR`, `DAC_ADDR_RED` in `config.py`, measured on the
+assembled rig on 2026-11-14; earlier documents state the opposite). Verify the module variant and ADDR solder links. Use 3.3 V on the I²C header,
 not 5 V. The driver 5 V supply and Pi must share GND. Check the actual cable
 pin order before connecting. J8/J9, R11–R14 and JP1–JP4 from v2.0 are absent.
 Module pull-ups are in parallel; check the resulting bus electrically.

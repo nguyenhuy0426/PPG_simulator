@@ -1,7 +1,16 @@
 # Documentation index
 
 What is in `docs/`, grouped by purpose. Dated reports are kept as written at the
-time; the newest result in each group is listed first.
+time; the newest result in each group is listed first. Their links into `ml/runs/` point to training
+output that is kept offline.
+
+## Start here
+
+| Document | Contents |
+|---|---|
+| [OPERATION.md](OPERATION.md) | Pages, modes, signal formulas and their limits |
+| [CHANGELOG.md](CHANGELOG.md) | Dated changes with their measurements |
+| [NEURAL_MODELS.md](NEURAL_MODELS.md) | Overview of the neural waveform models |
 
 ## Set up and run
 
@@ -25,7 +34,7 @@ time; the newest result in each group is listed first.
 | [hardware-validation/](hardware-validation/README.md) | Raspberry Pi timing, ARM inference and TX/RX capture evidence; the 2026-11-14 IR-overload investigation; the 2026-11-23 MAX30102 bench (app MAX30102 mode); what is left of the generator check |
 | [hardware/MAX30102_LED_SYNC_DESIGN.md](hardware/MAX30102_LED_SYNC_DESIGN.md) | LED gating design for a MAX30102 (not built; needed only for SpO₂ or red/IR separation) |
 | [../firmware/esp32s3_max30102/README.md](../firmware/esp32s3_max30102/README.md) | ESP32-S3 + MAX30102 + ST7789 test receiver: build, serial protocol, bench results |
-| [ds_linhkien/](ds_linhkien/), [whale_device/](whale_device/) | Component datasheets and the WhaleTeq AECG100 reference manual (see [REFERENCES.md](REFERENCES.md)) |
+| [ds_linhkien/](ds_linhkien/), [whale_device/](whale_device/README.md) | Component datasheets; list of the WhaleTeq AECG100 documents that were consulted, not redistributed (see [REFERENCES.md](REFERENCES.md)) |
 
 ## Waveform models
 

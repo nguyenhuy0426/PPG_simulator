@@ -24,7 +24,7 @@ for historical comparisons, not selectable modes in the current page. Explicit
 Play/Stop controls can send the selected waveform through the shared DAC path;
 opening the page or generating a preview alone does not emit output. PyTorch is
 loaded only when neural generation is requested. See the
-[model overview in the main README](../README.md#neural-waveform-models),
+[model overview in the main README](../docs/NEURAL_MODELS.md),
 [verified cWGAN/LSM audit](../docs/ppg_neural_preview_report_2026-09-28.md) and
 [current sequence and hardware validation](../docs/ppg_touch_sequence_output_2026-09-30.md).
 
