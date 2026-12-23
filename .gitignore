@@ -70,3 +70,6 @@ server/mosquitto/passwd
 server/mosquitto/certs/
 server/mosquitto/data/
 server/mosquitto/acl
+
+# Vendor manuals are kept offline (see docs/whale_device/README.md)
+docs/whale_device/*.pdf
