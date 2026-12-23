@@ -224,7 +224,7 @@ Result on 2026-12-23, run file by file on a PC without a display or the simulato
 
 | Passed | Skipped | Failed |
 |---|---|---|
-| 1306 | 79 | 67 |
+| 1332 | 79 | 67 |
 
 The failures come from the test environment and one incomplete test double:
 
@@ -235,7 +235,7 @@ The failures come from the test environment and one incomplete test double:
 | 2 | The prepared training data (`ml/runs/kaggle-v1/ppg_run/prepared.npz`) is kept offline |
 | 1 | `TestParkDacs::test_missing_dacs_are_not_an_error`: the fake I²C object in the test has no `deinit()` |
 
-`test_physioflow` is not in these totals: it trains a model on the CPU and did not finish within 400 seconds.
+`test_physigpt` and `test_physioflow` train small models on the CPU and take about four and seven minutes.
 
 Tests that need the assembled rig are opt-in with `PPG_HW_TEST=1`. `scripts/smoke_ui.py` drives the interface and saves
 screenshots; it needs a display or Xvfb.
